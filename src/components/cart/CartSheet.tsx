@@ -1063,11 +1063,7 @@ export function CartSheet() {
                         const isCouponActiveNow =
                           couponDiscount > 0 ||
                           (appliedCoupon.type === "free_shipping" && shippingDiscount);
-                        const isBlockedByBundle =
-                          !isCouponActiveNow &&
-                          appliedCoupon.is_stackable === false &&
-                          discount > 0 &&
-                          appliedCoupon.type !== "free_shipping";
+                        const isBlockedByBundle = false;
 
                         return (
                           <div

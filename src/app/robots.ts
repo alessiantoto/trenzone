@@ -7,6 +7,23 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
+        // Block aggressive non-search scrapers and AI bots that waste Vercel serverless CPU & request quotas
+        userAgent: [
+          'AhrefsBot',
+          'SemrushBot',
+          'DotBot',
+          'MJ12bot',
+          'Bytespider',
+          'PetalBot',
+          'Amazonbot',
+          'DataForSeoBot',
+          'ClaudeBot',
+          'GPTBot',
+          'CCBot',
+        ],
+        disallow: ['/'],
+      },
+      {
         // Allow all major search engine crawlers + Googlebot-Image for rich product images
         userAgent: ['Googlebot', 'Googlebot-Image', 'Bingbot', 'Yandexbot', 'DuckDuckBot', '*'],
         allow: ['/', '/api/feeds/'],

@@ -231,7 +231,7 @@ export async function ensureActiveAffiliateCoupon(cleanCode: string, commission:
   if (existingCoupon) {
     const { error: updateErr } = await supabaseAdmin
       .from('coupons')
-      .update({ code: cleanCode, is_active: true, value: commission })
+      .update({ code: cleanCode, is_active: true, value: commission, is_stackable: true })
       .eq('id', existingCoupon.id);
 
     if (updateErr) {
@@ -248,6 +248,7 @@ export async function ensureActiveAffiliateCoupon(cleanCode: string, commission:
         usage_limit: null,
         expires_at: null,
         is_active: true,
+        is_stackable: true,
         used_count: 0,
         created_at: new Date().toISOString(),
       });

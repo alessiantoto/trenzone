@@ -276,7 +276,6 @@ export async function updateProductAdmin(product: Partial<Product> & { id: strin
 
   // Revalidate caching
   revalidateTag('products', 'max');
-  revalidatePath('/', 'layout');
   revalidatePath('/ro', 'page');
   revalidatePath('/en', 'page');
   revalidatePath('/api/products');
@@ -405,7 +404,6 @@ export async function deleteProductAdmin(id: string, imageUrls?: string[]) {
   }
 
   revalidateTag('products', 'max');
-  revalidatePath('/', 'layout');
   revalidatePath('/ro', 'page');
   revalidatePath('/en', 'page');
   revalidatePath('/api/products');
@@ -481,7 +479,6 @@ export async function toggleProductStatus(id: string, isActive: boolean) {
   }
 
   revalidateTag('products', 'max');
-  revalidatePath('/', 'layout');
   revalidatePath('/ro', 'page');
   revalidatePath('/en', 'page');
   revalidatePath('/api/products');

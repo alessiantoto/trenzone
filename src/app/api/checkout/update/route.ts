@@ -228,8 +228,9 @@ export async function POST(req: Request) {
       currency: safeCurrency.toLowerCase(),
       description: `Order from ${firstName || "Client"} ${lastName || ""}`.trim(),
       metadata: {
-        coupon_id: appliedCouponData?.id || "",
-        coupon: appliedCouponData?.code ? String(appliedCouponData.code).substring(0, 500) : "none",
+        coupon_id: appliedCouponData?.id || couponData?.id || "",
+        coupon: appliedCouponData?.code ? String(appliedCouponData.code).substring(0, 500) : (couponData?.code ? String(couponData.code).substring(0, 500) : "none"),
+        referral_code: appliedCouponData?.code || couponData?.code || "",
         hasBundle: result.bundleDiscount > 0 ? "yes" : "no",
         is_preorder: isPreorderOrder ? "yes" : "no",
         shipping_type: effectiveShippingType,

@@ -205,12 +205,12 @@ export function Footer() {
                   >
                     <div className="overflow-hidden">
                       <ul className="pb-6 space-y-4 text-sm font-medium text-zinc-400">
-                        <li><Link href="/" className="hover:text-primary transition-colors">{t('home')}</Link></li>
-                        <li><Link href="/shop" className="hover:text-primary transition-colors">{t('shop')}</Link></li>
-                        <li><Link href="/affiliate" className="hover:text-primary transition-colors">{tNav('affiliate')}</Link></li>
-                        <li><Link href="/affiliate/login" className="hover:text-primary transition-colors">{locale === 'en' ? 'Affiliate Login' : 'Autentificare Afiliat'}</Link></li>
-                        <li><Link href="/about" className="hover:text-primary transition-colors">{tNav('about')}</Link></li>
-                        <li><Link href="/contact" className="hover:text-primary transition-colors">{t('contact')}</Link></li>
+                        <li><Link href="/" prefetch={false} className="hover:text-primary transition-colors">{t('home')}</Link></li>
+                        <li><Link href="/shop" prefetch={false} className="hover:text-primary transition-colors">{t('shop')}</Link></li>
+                        <li><Link href="/affiliate" prefetch={false} className="hover:text-primary transition-colors">{tNav('affiliate')}</Link></li>
+                        <li><Link href="/affiliate/login" prefetch={false} className="hover:text-primary transition-colors">{locale === 'en' ? 'Affiliate Login' : 'Autentificare Afiliat'}</Link></li>
+                        <li><Link href="/about" prefetch={false} className="hover:text-primary transition-colors">{tNav('about')}</Link></li>
+                        <li><Link href="/contact" prefetch={false} className="hover:text-primary transition-colors">{t('contact')}</Link></li>
                       </ul>
                     </div>
                   </div>
@@ -218,12 +218,12 @@ export function Footer() {
 
                 {/* Desktop List (Always visible) */}
                 <ul className="hidden lg:block space-y-4 text-sm font-medium text-zinc-400">
-                  <li><Link href="/" className="hover:text-primary transition-colors">{t('home')}</Link></li>
-                  <li><Link href="/shop" className="hover:text-primary transition-colors">{t('shop')}</Link></li>
-                  <li><Link href="/affiliate" className="hover:text-primary transition-colors">{tNav('affiliate')}</Link></li>
-                  <li><Link href="/affiliate/login" className="hover:text-primary transition-colors">{locale === 'en' ? 'Affiliate Login' : 'Autentificare Afiliat'}</Link></li>
-                  <li><Link href="/about" className="hover:text-primary transition-colors">{tNav('about')}</Link></li>
-                  <li><Link href="/contact" className="hover:text-primary transition-colors">{t('contact')}</Link></li>
+                  <li><Link href="/" prefetch={false} className="hover:text-primary transition-colors">{t('home')}</Link></li>
+                  <li><Link href="/shop" prefetch={false} className="hover:text-primary transition-colors">{t('shop')}</Link></li>
+                  <li><Link href="/affiliate" prefetch={false} className="hover:text-primary transition-colors">{tNav('affiliate')}</Link></li>
+                  <li><Link href="/affiliate/login" prefetch={false} className="hover:text-primary transition-colors">{locale === 'en' ? 'Affiliate Login' : 'Autentificare Afiliat'}</Link></li>
+                  <li><Link href="/about" prefetch={false} className="hover:text-primary transition-colors">{tNav('about')}</Link></li>
+                  <li><Link href="/contact" prefetch={false} className="hover:text-primary transition-colors">{t('contact')}</Link></li>
                 </ul>
               </div>
 
@@ -256,11 +256,11 @@ export function Footer() {
                   >
                     <div className="overflow-hidden">
                       <ul className="pb-6 space-y-4 text-sm font-medium text-zinc-400">
-                        <li><Link href="/termeni-si-conditii" className="hover:text-primary transition-colors">{t('terms')}</Link></li>
-                        <li><Link href="/politica-de-retur" className="hover:text-primary transition-colors">{t('return')}</Link></li>
-                        <li><Link href="/retur" className="hover:text-primary transition-colors">{locale === 'ro' ? 'Formular Retragere (Retur)' : 'Withdrawal Form (Return)'}</Link></li>
-                        <li><Link href="/politica-cookie" className="hover:text-primary transition-colors">{t('cookie')}</Link></li>
-                        <li><Link href="/politica-de-confidentialitate" className="hover:text-primary transition-colors">{t('privacy')}</Link></li>
+                        <li><Link href="/termeni-si-conditii" prefetch={false} className="hover:text-primary transition-colors">{t('terms')}</Link></li>
+                        <li><Link href="/politica-de-retur" prefetch={false} className="hover:text-primary transition-colors">{t('return')}</Link></li>
+                        <li><Link href="/retur" prefetch={false} className="hover:text-primary transition-colors">{locale === 'ro' ? 'Formular Retragere (Retur)' : 'Withdrawal Form (Return)'}</Link></li>
+                        <li><Link href="/politica-cookie" prefetch={false} className="hover:text-primary transition-colors">{t('cookie')}</Link></li>
+                        <li><Link href="/politica-de-confidentialitate" prefetch={false} className="hover:text-primary transition-colors">{t('privacy')}</Link></li>
                       </ul>
                     </div>
                   </div>
@@ -268,11 +268,11 @@ export function Footer() {
 
                 {/* Desktop List */}
                 <ul className="hidden lg:block space-y-4 text-sm font-medium text-zinc-400">
-                  <li><Link href="/termeni-si-conditii" className="hover:text-primary transition-colors">{t('terms')}</Link></li>
-                  <li><Link href="/politica-de-retur" className="hover:text-primary transition-colors">{t('return')}</Link></li>
-                  <li><Link href="/retur" className="hover:text-primary transition-colors">{locale === 'ro' ? 'Formular Retragere (Retur)' : 'Withdrawal Form (Return)'}</Link></li>
-                  <li><Link href="/politica-cookie" className="hover:text-primary transition-colors">{t('cookie')}</Link></li>
-                  <li><Link href="/politica-de-confidentialitate" className="hover:text-primary transition-colors">{t('privacy')}</Link></li>
+                  <li><Link href="/termeni-si-conditii" prefetch={false} className="hover:text-primary transition-colors">{t('terms')}</Link></li>
+                  <li><Link href="/politica-de-retur" prefetch={false} className="hover:text-primary transition-colors">{t('return')}</Link></li>
+                  <li><Link href="/retur" prefetch={false} className="hover:text-primary transition-colors">{locale === 'ro' ? 'Formular Retragere (Retur)' : 'Withdrawal Form (Return)'}</Link></li>
+                  <li><Link href="/politica-cookie" prefetch={false} className="hover:text-primary transition-colors">{t('cookie')}</Link></li>
+                  <li><Link href="/politica-de-confidentialitate" prefetch={false} className="hover:text-primary transition-colors">{t('privacy')}</Link></li>
                 </ul>
               </div>
 

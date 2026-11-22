@@ -227,7 +227,7 @@ export async function validateCoupon(code: string, subtotal: number = 0, currenc
       usage_limit: null,
       used_count: 0,
       is_active: true,
-      is_stackable: Boolean(coupon.is_stackable),
+      is_stackable: true,
       created_at: '',
     };
 

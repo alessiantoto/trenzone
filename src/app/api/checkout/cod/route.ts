@@ -425,7 +425,7 @@ export async function POST(req: Request) {
       discount_total: (result.bundleDiscount + result.couponDiscount) / 100,
       total_amount: result.total / 100,
       shipping_amount: result.shippingCost / 100,
-      coupon_id: appliedCouponData?.id || null,
+      coupon_id: appliedCouponData?.id || couponData?.id || null,
       currency: "RON",
       customer_email: emailTrimmed,
       customer_firstname: cleanFirstName,
@@ -454,7 +454,10 @@ export async function POST(req: Request) {
         is_preorder: false,
         coupon_usage_incremented: false,
         ...(shippingCheck.shippingType === "pudo" && cleanBranchId ? { locker_id: cleanBranchId } : {}),
-        ...(appliedCouponData?.code ? { coupon_code: appliedCouponData.code } : {}),
+        ...(appliedCouponData?.code || couponData?.code ? { 
+          coupon_code: (appliedCouponData?.code || couponData?.code),
+          referral_code: (appliedCouponData?.code || couponData?.code)
+        } : {}),
       },
     });
 
@@ -501,7 +504,7 @@ export async function POST(req: Request) {
         subtotal: result.subtotal / 100,
         discount: (result.bundleDiscount + result.couponDiscount) / 100,
         cardDiscount: 0,
-        coupon_id: appliedCouponData?.id || null,
+        coupon_id: appliedCouponData?.id || couponData?.id || null,
         couponCode: appliedCouponData?.code || undefined,
         paymentMethod: "cod",
         shippingType: shippingCheck.shippingType,

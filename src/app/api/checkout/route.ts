@@ -216,8 +216,9 @@ export async function POST(req: Request) {
       automatic_payment_methods: { enabled: true },
       metadata: {
         locale: safeLocale,
-        coupon_id: appliedCouponData?.id || "",
-        coupon: appliedCouponData?.code ? String(appliedCouponData.code).substring(0, 500) : "none",
+        coupon_id: appliedCouponData?.id || couponData?.id || "",
+        coupon: appliedCouponData?.code ? String(appliedCouponData.code).substring(0, 500) : (couponData?.code ? String(couponData.code).substring(0, 500) : "none"),
+        referral_code: appliedCouponData?.code || couponData?.code || "",
         subtotal: (result.subtotal / multiplier).toFixed(multiplier === 1 ? 0 : 2),
         bundleDiscount: (result.bundleDiscount / multiplier).toFixed(multiplier === 1 ? 0 : 2),
         couponDiscount: (result.couponDiscount / multiplier).toFixed(multiplier === 1 ? 0 : 2),

@@ -837,7 +837,6 @@ export async function deleteProductServer(id: string): Promise<{ success: boolea
     }
 
     revalidateTag('products', 'max');
-    revalidatePath('/', 'layout');
     revalidatePath('/api/products');
     revalidatePath('/sitemap.xml');
     revalidatePath('/[locale]/shop', 'page');
@@ -1066,7 +1065,6 @@ export async function saveProductServer(formData: FormData): Promise<{ success: 
     }
 
     revalidateTag('products', 'max');
-    revalidatePath('/', 'layout');
     revalidatePath('/api/products');
     revalidatePath('/sitemap.xml');
     revalidatePath('/[locale]/shop', 'page');

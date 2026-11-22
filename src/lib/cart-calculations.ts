@@ -238,15 +238,8 @@ export function computeCouponDiscountBreakdown(
     return { activeCoupon: null, couponDiscountSubunits: 0, shippingDiscount: false };
   }
 
-  // Non-stackable discount coupons cannot stack on top of tiered/combo bundle discounts
-  if (
-    coupon.is_stackable === false &&
-    bundleDiscountSubunits > 0 &&
-    coupon.type !== 'free_shipping'
-  ) {
-    return { activeCoupon: null, couponDiscountSubunits: 0, shippingDiscount: false };
-  }
-
+  // Automatic quantity/bundle discounts (2+ items = 5%, 3+ items = 10%) and coupons/affiliate codes stack together cleanly:
+  // The coupon/affiliate discount applies to the remaining subtotal after the bundle discount is deducted.
   const effectiveSubtotalSubunits = Math.max(0, subtotalSubunits - bundleDiscountSubunits);
   const couponVal = Number(coupon.value) || 0;
   let couponDiscountSubunits = 0;
@@ -375,12 +368,7 @@ export function calculateOrderTotal(
   const discountTotal = bundleDiscountSubunits + couponDiscountSubunits;
   const minAmount = options?.payment_method === 'cod' ? 0 : (isZeroDecimal ? 100 : 200); // Safe minimum for Stripe
   const totalSubunits = Math.max(minAmount, subtotalSubunits - discountTotal - cardDiscountSubunits + shippingSubunits + optionsSubunits);
-  const couponBlockedByBundle = Boolean(
-    coupon &&
-    coupon.is_stackable === false &&
-    bundleDiscountSubunits > 0 &&
-    coupon.type !== 'free_shipping'
-  );
+  const couponBlockedByBundle = false;
 
   return {
     currency: targetCurrency,

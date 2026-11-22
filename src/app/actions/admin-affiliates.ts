@@ -636,7 +636,7 @@ export async function updateAffiliate(id: string, code: string, commission: numb
       // Target coupon already exists: activate it & update value
       const { error: updErr } = await supabaseAdmin
         .from('coupons')
-        .update({ code: cleanCode, is_active: true, value: validCommission })
+        .update({ code: cleanCode, is_active: true, value: validCommission, is_stackable: true })
         .eq('id', existingNewCoupon.id);
       if (updErr) return { success: false, error: `Eroare la actualizarea cuponului: ${updErr.message}` };
 
@@ -655,7 +655,7 @@ export async function updateAffiliate(id: string, code: string, commission: numb
       // Rename the existing coupon in place so its UUID (and all historical orders.coupon_id links) stay intact
       const { error: renameErr } = await supabaseAdmin
         .from('coupons')
-        .update({ code: cleanCode, value: validCommission, is_active: true })
+        .update({ code: cleanCode, value: validCommission, is_active: true, is_stackable: true })
         .eq('id', oldCoupon.id);
       if (renameErr) return { success: false, error: `Eroare la redenumirea cuponului: ${renameErr.message}` };
     } else {

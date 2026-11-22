@@ -13,6 +13,7 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 1. EARLY EXIT: Skip proxy for static assets, media, next internals, API routes, and ALL POST requests (Server Actions, webhooks)
+  // Also pass through RSC prefetch requests on already localized routes (/ro/... or /en/...) to minimize Serverless Function CPU.
   // Always strip/overwrite any client-supplied `x-pathname` header so callers cannot spoof `/admin/login`.
   if (
     request.method === 'POST' ||
@@ -25,7 +26,11 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith('/supabase-proxy') ||
     pathname.startsWith('/.well-known') ||
     pathname === '/icon' ||
-    pathname.startsWith('/icon')
+    pathname.startsWith('/icon') ||
+    ((pathname.startsWith('/ro/') || pathname.startsWith('/en/')) &&
+     (request.headers.has('next-router-prefetch') ||
+      request.headers.get('purpose') === 'prefetch' ||
+      request.nextUrl.searchParams.has('_rsc')))
   ) {
     const cleanHeaders = new Headers(request.headers);
     if (pathname.startsWith('/admin')) {
@@ -115,6 +120,16 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Exclude API, _next, static media folders, and files with extensions so Edge Middleware isn't invoked on static assets
-  matcher: ['/((?!api|_next|images|videos|fonts|supabase-proxy|favicon\\.ico|icon|robots\\.txt|sitemap\\.xml|.*\\..*).*)']
+  // Exclude API, _next, static media folders, and files with extensions so Middleware isn't invoked on static assets
+  // Exclude next-router-prefetch and purpose: prefetch so Next.js client link hover/viewport prefetching is served
+  // directly by Vercel Edge CDN without firing a Serverless Function invocation.
+  matcher: [
+    {
+      source: '/((?!api|_next|images|videos|fonts|supabase-proxy|favicon\\.ico|icon|robots\\.txt|sitemap\\.xml|.*\\..*).*)',
+      missing: [
+        { type: 'header', key: 'next-router-prefetch' },
+        { type: 'header', key: 'purpose', value: 'prefetch' },
+      ],
+    },
+  ],
 };

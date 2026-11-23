@@ -150,10 +150,6 @@ export const isPreorder = (product: any, variant?: any): boolean => {
       return true;
     }
 
-    const vLower = String(vName).toLowerCase();
-    if (vLower.includes('precomand') || vLower.includes('pre-order') || vLower.includes('preorder')) {
-      return true;
-    }
   }
 
   if (product.selectedVariant?.stock_status === 'preorder') return true;

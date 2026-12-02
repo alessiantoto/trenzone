@@ -49,7 +49,7 @@ import { deleteOrderAction, updateOrderShippingAction, updateOrderStatusAction }
 import { generateManualAwbAction, deleteAwbAction, syncAllTrackingAction } from '@/app/actions/awb';
 import { emitOblioInvoiceAction } from '@/app/actions/invoices';
 import { syncRecentStripeOrdersAction } from '@/app/actions/admin-orders';
-import { releasePreorderForFulfillmentAction } from '@/app/actions/admin-fulfillment';
+import { releasePreorderForFulfillmentAction, updateFulfillmentSettings } from '@/app/actions/admin-fulfillment';
 import { isDigitalOnlyCart } from '@/lib/programs';
 import { formatRomaniaDateTime, getFulfillmentScheduleInfo } from '@/types/fulfillment';
 import {
@@ -420,11 +420,80 @@ function OrdersPageContent() {
   const [emittingOblioOrders, setEmittingOblioOrders] = useState<Record<string, boolean>>({});
   const [actionOrderIds, setActionOrderIds] = useState<Record<string, boolean>>({});
   
-  // Fulfillment & Manual Shipping State
+  // Fulfillment Mode & Email Dispatch State
   const [showFulfillmentModal, setShowFulfillmentModal] = useState(false);
   const [manualShippingEnabled, setManualShippingEnabled] = useState(false);
   const [fulfillmentSettings, setFulfillmentSettings] = useState<any>(null);
+  const [togglingFulfillmentMode, setTogglingFulfillmentMode] = useState(false);
+  const [togglingFulfillmentEmails, setTogglingFulfillmentEmails] = useState(false);
   const [now, setNow] = useState<Date>(() => new Date());
+
+  const autoDispatchEnabled = fulfillmentSettings?.auto_dispatch_enabled ?? true;
+
+  const handleToggleFulfillmentMode = async () => {
+    if (togglingFulfillmentMode) return;
+    const nextVal = !manualShippingEnabled;
+    const prevVal = manualShippingEnabled;
+    const prevSettings = fulfillmentSettings;
+
+    setTogglingFulfillmentMode(true);
+    setManualShippingEnabled(nextVal);
+    setFulfillmentSettings((prev: any) =>
+      prev
+        ? { ...prev, manual_shipping_enabled: nextVal }
+        : { manual_shipping_enabled: nextVal, auto_dispatch_enabled: autoDispatchEnabled }
+    );
+
+    try {
+      const res = await updateFulfillmentSettings({ manual_shipping_enabled: nextVal });
+      if (res?.settings) {
+        setFulfillmentSettings(res.settings);
+        setManualShippingEnabled(Boolean(res.settings.manual_shipping_enabled));
+      }
+      toast.success(
+        nextVal
+          ? 'Modul Expediere Fulfillment este acum ON (activat)!'
+          : 'Modul Expediere Fulfillment este acum OFF (dezactivat).'
+      );
+    } catch (err: any) {
+      setManualShippingEnabled(prevVal);
+      setFulfillmentSettings(prevSettings);
+      toast.error('Eroare la actualizare: ' + (err?.message || 'Necunoscută'));
+    } finally {
+      setTogglingFulfillmentMode(false);
+    }
+  };
+
+  const handleToggleFulfillmentEmails = async () => {
+    if (togglingFulfillmentEmails) return;
+    const nextVal = !autoDispatchEnabled;
+    const prevSettings = fulfillmentSettings;
+
+    setTogglingFulfillmentEmails(true);
+    setFulfillmentSettings((prev: any) =>
+      prev
+        ? { ...prev, auto_dispatch_enabled: nextVal }
+        : { manual_shipping_enabled: manualShippingEnabled, auto_dispatch_enabled: nextVal }
+    );
+
+    try {
+      const res = await updateFulfillmentSettings({ auto_dispatch_enabled: nextVal });
+      if (res?.settings) {
+        setFulfillmentSettings(res.settings);
+        setManualShippingEnabled(Boolean(res.settings.manual_shipping_enabled));
+      }
+      toast.success(
+        nextVal
+          ? `Trimiterea automată a emailurilor la ${fulfillmentScheduleInfo.todayTimeRo} este acum ON!`
+          : 'Trimiterea automată a emailurilor către fulfillment este acum OFF.'
+      );
+    } catch (err: any) {
+      setFulfillmentSettings(prevSettings);
+      toast.error('Eroare la actualizare: ' + (err?.message || 'Necunoscută'));
+    } finally {
+      setTogglingFulfillmentEmails(false);
+    }
+  };
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30_000);
@@ -784,7 +853,7 @@ function OrdersPageContent() {
 
   const confirmGenerateAwb = (orderIds: string[]) => {
     if (manualShippingEnabled) {
-      toast.error('Expedierea manuală este activată în Setări. Generarea de AWB este blocată.');
+      toast.error('Modul Expediere Fulfillment este activat în Setări. Generarea de AWB este blocată.');
       return;
     }
     if (orderIds.length === 0) return;
@@ -907,7 +976,7 @@ function OrdersPageContent() {
 
   const confirmDeleteAwb = (orderId: string) => {
     if (manualShippingEnabled) {
-      toast.error('Expedierea manuală este activată în Setări. Resetarea AWB este blocată.');
+      toast.error('Modul Expediere Fulfillment este activat în Setări. Resetarea AWB este blocată.');
       return;
     }
     setPopup({
@@ -1309,7 +1378,7 @@ function OrdersPageContent() {
                 ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed opacity-60'
                 : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700 cursor-pointer disabled:opacity-50'
             }`}
-            title={manualShippingEnabled ? "Sincronizarea AWB este dezactivată în modul Expediere Manuală" : "Sincronizează automat statusul tuturor coletelor nelivrate din Sameday și Packeta"}
+            title={manualShippingEnabled ? "Sincronizarea AWB este dezactivată în Modul Expediere Fulfillment" : "Sincronizează automat statusul tuturor coletelor nelivrate din Sameday și Packeta"}
           >
             {isSyncingAllTracking ? (
               <Loader2 size={14} className="animate-spin text-[#e32f8c]" />
@@ -1425,8 +1494,8 @@ function OrdersPageContent() {
         </div>
       </div>
 
-      {/* Fulfillment Schedule & Manual Shipping Status Bar (Exact Europe/Bucharest time) */}
-      <div className={`rounded-2xl p-3.5 sm:p-4 border shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${
+      {/* Mod Expediere Fulfillment & Email Dispatch Bar (Exact Europe/Bucharest time) */}
+      <div className={`rounded-2xl p-3.5 sm:p-4 border shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-3 ${
         manualShippingEnabled
           ? 'bg-amber-50 border-amber-200/90'
           : 'bg-white border-slate-200/90'
@@ -1446,23 +1515,23 @@ function OrdersPageContent() {
               <span className={`text-xs font-black uppercase tracking-wider ${
                 manualShippingEnabled ? 'text-amber-900' : 'text-slate-900'
               }`}>
-                {manualShippingEnabled ? 'Mod Expediere Manuală Activ' : 'Program Fulfillment Automat'}
+                {manualShippingEnabled ? 'Mod Expediere Fulfillment Activ' : 'Mod Expediere Fulfillment Oprit'}
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                 Ora {fulfillmentScheduleInfo.todayTimeRo} (ora României · {fulfillmentScheduleInfo.timezoneOffsetLabel})
               </span>
               <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
-                fulfillmentScheduleInfo.todayBatchRan
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  : fulfillmentScheduleInfo.autoDispatchEnabled
-                    ? 'bg-sky-50 text-sky-800 border-sky-200'
-                    : 'bg-slate-100 text-slate-600 border-slate-200'
+                !fulfillmentScheduleInfo.autoDispatchEnabled
+                  ? 'bg-rose-50 text-rose-700 border-rose-200'
+                  : fulfillmentScheduleInfo.todayBatchRan
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-sky-50 text-sky-800 border-sky-200'
               }`}>
-                {fulfillmentScheduleInfo.todayBatchRan
-                  ? 'Lot trimis azi'
-                  : fulfillmentScheduleInfo.autoDispatchEnabled
-                    ? `Urmează ${fulfillmentScheduleInfo.nextDayLabelRo} ${fulfillmentScheduleInfo.nextTimeRo} (${fulfillmentScheduleInfo.countdownLabel})`
-                    : 'Auto-dispatch oprit'}
+                {!fulfillmentScheduleInfo.autoDispatchEnabled
+                  ? 'Emailuri oprite (OFF)'
+                  : fulfillmentScheduleInfo.todayBatchRan
+                    ? 'Lot trimis azi'
+                    : `Urmează ${fulfillmentScheduleInfo.nextDayLabelRo} ${fulfillmentScheduleInfo.nextTimeRo} (${fulfillmentScheduleInfo.countdownLabel})`}
               </span>
             </div>
             <p className={`text-xs leading-relaxed ${
@@ -1470,22 +1539,81 @@ function OrdersPageContent() {
             }`}>
               {manualShippingEnabled
                 ? `AWB-urile sunt gestionate de centrul de fulfillment. ${fulfillmentScheduleInfo.todayBatchStatusLabel}.`
-                : `${fulfillmentScheduleInfo.todayBatchStatusLabel}. Următorul lot automat: ${fulfillmentScheduleInfo.nextDayLabelRo}, ${fulfillmentScheduleInfo.nextTimeRo} (Europe/Bucharest).`}
+                : `Generarea AWB în panou este activă. ${fulfillmentScheduleInfo.todayBatchStatusLabel}.`}
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {/* Mod Expediere Fulfillment ON/OFF Switch */}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={manualShippingEnabled}
+            onClick={handleToggleFulfillmentMode}
+            disabled={togglingFulfillmentMode}
+            title="Pornește sau oprește Modul Expediere Fulfillment (blochează/deblochează butoanele AWB)"
+            className={`h-8 px-2.5 rounded-xl border text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer shadow-2xs disabled:opacity-60 ${
+              manualShippingEnabled
+                ? 'bg-amber-100/90 border-amber-300 text-amber-950 hover:bg-amber-200/70'
+                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            <span>Mod Fulfillment</span>
+            <span className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${
+              manualShippingEnabled ? 'bg-amber-600' : 'bg-slate-300'
+            }`}>
+              <span className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform shadow-xs ${
+                manualShippingEnabled ? 'translate-x-3.5' : 'translate-x-0.5'
+              }`} />
+            </span>
+            <span className={`text-[10px] font-black uppercase ${
+              manualShippingEnabled ? 'text-amber-900' : 'text-slate-500'
+            }`}>
+              {manualShippingEnabled ? 'ON' : 'OFF'}
+            </span>
+          </button>
+
+          {/* Emailuri Fulfillment ON/OFF Switch */}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={autoDispatchEnabled}
+            onClick={handleToggleFulfillmentEmails}
+            disabled={togglingFulfillmentEmails}
+            title="Pornește sau oprește trimiterea automată a emailurilor zilnice către fulfillment"
+            className={`h-8 px-2.5 rounded-xl border text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer shadow-2xs disabled:opacity-60 ${
+              autoDispatchEnabled
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-900 hover:bg-emerald-100/80'
+                : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            <Mail size={13} className={autoDispatchEnabled ? 'text-emerald-600' : 'text-slate-400'} />
+            <span>Emailuri</span>
+            <span className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${
+              autoDispatchEnabled ? 'bg-emerald-500' : 'bg-slate-300'
+            }`}>
+              <span className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform shadow-xs ${
+                autoDispatchEnabled ? 'translate-x-3.5' : 'translate-x-0.5'
+              }`} />
+            </span>
+            <span className={`text-[10px] font-black uppercase ${
+              autoDispatchEnabled ? 'text-emerald-800' : 'text-slate-500'
+            }`}>
+              {autoDispatchEnabled ? 'ON' : 'OFF'}
+            </span>
+          </button>
+
           <Link
             href="/admin/fulfillment"
-            className="px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all shadow-2xs inline-flex items-center gap-1.5"
+            className="h-8 px-3 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all shadow-2xs inline-flex items-center gap-1.5"
           >
             <FileText size={13} className="text-[#008ba3]" />
             <span>Raport Zilnic</span>
           </Link>
           <button
             onClick={() => setShowFulfillmentModal(true)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-xs ${
+            className={`h-8 px-3.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-xs ${
               manualShippingEnabled
                 ? 'bg-amber-600 hover:bg-amber-700 text-white'
                 : 'bg-slate-900 hover:bg-slate-800 text-white'
@@ -2436,7 +2564,7 @@ function OrdersPageContent() {
                           <button
                             onClick={() => {
                               if (manualShippingEnabled) {
-                                toast.error('Expedierea manuală este activată în Setări. Resetarea AWB este blocată.');
+                                toast.error('Modul Expediere Fulfillment este activat în Setări. Resetarea AWB este blocată.');
                                 return;
                               }
                               confirmDeleteAwb(order.supabaseId || order.id);
@@ -2447,7 +2575,7 @@ function OrdersPageContent() {
                                 ? 'text-slate-300 cursor-not-allowed'
                                 : 'text-slate-400 hover:text-red-500 cursor-pointer disabled:opacity-60'
                             }`}
-                            title={manualShippingEnabled ? "Expedierea manuală este activă (Resetare blocată)" : "Resetează AWB-ul pentru a genera altul"}
+                            title={manualShippingEnabled ? "Modul Expediere Fulfillment este activ (Resetare blocată)" : "Resetează AWB-ul pentru a genera altul"}
                           >
                             {isDeletingOrderAwb && <Loader2 size={11} className="animate-spin text-red-500" />}
                             <span>{isDeletingOrderAwb ? 'Se resetează...' : 'Reset'}</span>
@@ -2501,7 +2629,7 @@ function OrdersPageContent() {
                                 : manualShippingEnabled
                                   ? (fulfillmentScheduleInfo.autoDispatchEnabled
                                       ? `Va fi expediată automat ${fulfillmentScheduleInfo.nextDayLabelRo.toLowerCase()} la ora ${fulfillmentScheduleInfo.nextTimeRo} (ora României, ${fulfillmentScheduleInfo.countdownLabel}) sau prin Trimite Acum`
-                                      : 'Trimiterea automată este oprită — folosește Centrul de Fulfillment pentru expediere manuală')
+                                      : 'Trimiterea automată este oprită — folosește Centrul de Fulfillment pentru trimitere imediată')
                                   : 'Comanda necesită expediere'
                               }
                             </p>
@@ -2518,13 +2646,13 @@ function OrdersPageContent() {
                             <button
                               onClick={() => {
                                 if (manualShippingEnabled) {
-                                  toast.error('Expedierea manuală este activată în Setări. Generarea de AWB este blocată.');
+                                  toast.error('Modul Expediere Fulfillment este activat în Setări. Generarea de AWB este blocată.');
                                   return;
                                 }
                                 confirmGenerateAwb([order.supabaseId || order.id]);
                               }}
                               disabled={generatingAwb || manualShippingEnabled}
-                              title={manualShippingEnabled ? "Expedierea manuală este activă — AWB-urile sunt gestionate de centrul de fulfillment" : "Generează AWB"}
+                              title={manualShippingEnabled ? "Modul Expediere Fulfillment este activ — AWB-urile sunt gestionate de centrul de fulfillment" : "Generează AWB"}
                               className={`px-3 py-1.5 rounded-xl transition-all active:scale-[0.98] shadow-xs flex items-center gap-1.5 shrink-0 text-xs font-black ${
                                 manualShippingEnabled
                                   ? 'bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed opacity-75'
@@ -3132,13 +3260,13 @@ function OrdersPageContent() {
               <button 
                 onClick={() => {
                   if (manualShippingEnabled) {
-                    toast.error('Expedierea manuală este activată în Setări. Generarea de AWB este blocată.');
+                    toast.error('Modul Expediere Fulfillment este activat în Setări. Generarea de AWB este blocată.');
                     return;
                   }
                   confirmGenerateAwb(selectedOrders);
                 }}
                 disabled={generatingAwb || manualShippingEnabled}
-                title={manualShippingEnabled ? "Expedierea manuală este activă (AWB blocat)" : "Generează AWB"}
+                title={manualShippingEnabled ? "Modul Expediere Fulfillment este activ (AWB blocat)" : "Generează AWB"}
                 className={`h-8 sm:h-9 px-3 sm:px-4 text-[11px] sm:text-xs font-black rounded-xl transition-all active:scale-[0.98] flex items-center gap-1.5 whitespace-nowrap shadow-md shrink-0 ${
                   manualShippingEnabled
                     ? 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'

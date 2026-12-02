@@ -161,8 +161,8 @@ export default function ShippingPage() {
       await updateFulfillmentSettings({ manual_shipping_enabled: newValue });
       toast.success(
         newValue 
-          ? 'Modul de expediere manuală / fulfillment a fost activat.' 
-          : 'Modul manual a fost dezactivat. Curierii automați sunt activi.'
+          ? 'Modul Expediere Fulfillment a fost activat.' 
+          : 'Modul Expediere Fulfillment a fost dezactivat. Curierii automați sunt activi.'
       );
     } catch (e: any) {
       setManualShipping(!newValue);
@@ -232,7 +232,7 @@ export default function ShippingPage() {
         </div>
       </div>
 
-      {/* EXPEDIERE MANUALA & CENTRU FULFILLMENT */}
+      {/* MOD EXPEDIERE FULFILLMENT & CENTRU */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -250,7 +250,7 @@ export default function ShippingPage() {
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                  Expediere Manuală & Centru Fulfillment
+                  Mod Expediere Fulfillment
                 </h2>
                 {manualShipping ? (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-200">
@@ -265,7 +265,7 @@ export default function ShippingPage() {
                 )}
               </div>
               <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1">
-                Gestionare depozit extern și expediere manuală comenzi
+                Gestionare depozit extern și mod expediere fulfillment comenzi
               </p>
             </div>
           </div>
@@ -306,7 +306,7 @@ export default function ShippingPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider">
-                  Mod Expediere Manuală
+                  Mod Expediere Fulfillment
                 </span>
                 
                 {/* Modern Toggle Switch */}

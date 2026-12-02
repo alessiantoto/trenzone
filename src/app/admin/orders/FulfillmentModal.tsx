@@ -205,7 +205,7 @@ export function FulfillmentModal({
 
     try {
       await updateFulfillmentSettings({ manual_shipping_enabled: nextVal });
-      toast.success(nextVal ? 'Expedierea manuală a fost activată!' : 'Expedierea manuală a fost dezactivată!');
+      toast.success(nextVal ? 'Modul Expediere Fulfillment a fost activat!' : 'Modul Expediere Fulfillment a fost dezactivat!');
     } catch (err: any) {
       setSettings(settings);
       if (onSettingsUpdated) onSettingsUpdated(settings);
@@ -402,7 +402,7 @@ export function FulfillmentModal({
                 </h2>
                 {settings.manual_shipping_enabled && (
                   <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full">
-                    Expediere Manuală Activă
+                    Mod Expediere Fulfillment Activ
                   </span>
                 )}
               </div>
@@ -679,7 +679,7 @@ export function FulfillmentModal({
                     <div className="flex items-center gap-2">
                       <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${settings.manual_shipping_enabled ? 'bg-amber-500 animate-pulse' : 'bg-slate-300'}`} />
                       <h4 className="text-xs sm:text-sm font-black uppercase tracking-wider">
-                        {settings.manual_shipping_enabled ? 'Mod Expediere Manuală: ACTIVAT' : 'Mod Expediere Manuală: DEZACTIVAT'}
+                        {settings.manual_shipping_enabled ? 'Mod Expediere Fulfillment: ACTIVAT' : 'Mod Expediere Fulfillment: DEZACTIVAT'}
                       </h4>
                     </div>
                     <p className="text-xs text-slate-600 leading-relaxed">
@@ -700,7 +700,7 @@ export function FulfillmentModal({
                         : 'bg-slate-900 hover:bg-slate-800 text-white shadow-slate-200'
                     }`}
                   >
-                    {settings.manual_shipping_enabled ? 'Dezactivează Mod Manual' : 'Activează Mod Manual'}
+                    {settings.manual_shipping_enabled ? 'Dezactivează Mod Fulfillment' : 'Activează Mod Fulfillment'}
                   </button>
                 </div>
               </div>
@@ -802,19 +802,30 @@ export function FulfillmentModal({
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleToggleAutoDispatch}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none cursor-pointer shrink-0 ${
-                      settings.auto_dispatch_enabled ? 'bg-emerald-500' : 'bg-slate-200'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform shadow-xs ${
-                        settings.auto_dispatch_enabled ? 'translate-x-6' : 'translate-x-1'
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                      settings.auto_dispatch_enabled
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-slate-100 text-slate-500 border-slate-200'
+                    }`}>
+                      {settings.auto_dispatch_enabled ? 'ON' : 'OFF'}
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={settings.auto_dispatch_enabled}
+                      onClick={handleToggleAutoDispatch}
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none cursor-pointer shrink-0 ${
+                        settings.auto_dispatch_enabled ? 'bg-emerald-500' : 'bg-slate-200'
                       }`}
-                    />
-                  </button>
+                    >
+                      <span
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform shadow-xs ${
+                          settings.auto_dispatch_enabled ? 'translate-x-6' : 'translate-x-1'
+                        }`}
+                      />
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -1297,12 +1308,12 @@ export function FulfillmentModal({
             {settings.manual_shipping_enabled ? (
               <span className="text-amber-800 font-bold flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                Expediere manuală activă — Butoanele de AWB sunt blocate
+                Mod Expediere Fulfillment activ — Butoanele de AWB sunt blocate
               </span>
             ) : (
               <span className="text-emerald-700 font-bold flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                Expediere automată activă — AWB-urile funcționează normal
+                Mod Expediere Fulfillment oprit — AWB-urile funcționează normal
               </span>
             )}
           </div>

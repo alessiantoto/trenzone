@@ -74,7 +74,7 @@ export async function generateManualAwbAction(orderIds: string[]) {
     if (fSettings.manual_shipping_enabled) {
       return { 
         success: false, 
-        error: 'Expedierea manuală este activă în Setări. Generarea de AWB este blocată (gestionată de centrul de fulfillment).' 
+        error: 'Modul Expediere Fulfillment este activ în Setări. Generarea de AWB este blocată (gestionată de centrul de fulfillment).' 
       };
     }
 
@@ -397,7 +397,7 @@ export async function deleteAwbAction(orderId: string) {
     if (fSettings.manual_shipping_enabled) {
       return { 
         success: false, 
-        error: 'Expedierea manuală este activă în Setări. Resetarea de AWB este blocată.' 
+        error: 'Modul Expediere Fulfillment este activ în Setări. Resetarea de AWB este blocată.' 
       };
     }
 

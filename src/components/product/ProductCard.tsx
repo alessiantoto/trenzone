@@ -125,7 +125,8 @@ export function ProductCard({ product, priority = false, dark = true }: ProductC
       setSelectingVariant(true);
     } else {
       const isSoftStock = Boolean((product as any).metadata?.soft_stock_tracking);
-      if (product.is_active === false || (!isSoftStock && typeof product.stock_quantity === 'number' && product.stock_quantity <= 0 && (product as any).stock_status !== 'preorder')) {
+      const prodStockStatus = (product as any).stock_status;
+      if (product.is_active === false || (!isSoftStock && typeof product.stock_quantity === 'number' && product.stock_quantity <= 0 && prodStockStatus !== 'preorder' && prodStockStatus !== 'preorder_backend')) {
         return;
       }
       const added = addItem(product);
@@ -150,7 +151,7 @@ export function ProductCard({ product, priority = false, dark = true }: ProductC
       name: finalName,
       image: variant.image,
       imageIndex: variant.imageIndex !== undefined ? variant.imageIndex : (product.images?.findIndex((img: string) => img === variant.image) ?? 0),
-      stock_status: variant.stock_status,
+      stock_status: variant.stock_status === 'preorder_backend' ? 'in_stock' : variant.stock_status,
     });
     setSelectingVariant(false);
     if (added) {

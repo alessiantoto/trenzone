@@ -32,7 +32,7 @@ export interface Product {
       image?: string;
       color?: string;
       badge?: string;
-      stock_status?: "in_stock" | "sold_out" | "preorder";
+      stock_status?: "in_stock" | "sold_out" | "preorder" | "preorder_backend";
       price?: number;
       originalPrice?: number;
     }[];
@@ -47,7 +47,7 @@ export interface Product {
         image?: string;
         color?: string;
         badge?: string;
-        stock_status?: "in_stock" | "sold_out" | "preorder";
+        stock_status?: "in_stock" | "sold_out" | "preorder" | "preorder_backend";
         price?: number;
         originalPrice?: number;
       }[] 

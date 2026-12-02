@@ -1498,7 +1498,7 @@ export function CartSheet() {
                                       : selectingProduct.images?.findIndex(
                                           (img: string) => img === activeOpt.image
                                         ) ?? 0,
-                                  stock_status: activeOpt.stock_status,
+                                  stock_status: activeOpt.stock_status === "preorder_backend" ? "in_stock" : activeOpt.stock_status,
                                 });
                                 setSelectingProduct(null);
                               }}

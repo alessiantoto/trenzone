@@ -138,6 +138,8 @@ export function isItemUnavailableOrSoldOut(
 
   const matchedOption = findMatchingVariantOption(dbProduct, item);
   const optStatus = String(matchedOption?.stock_status || "").toLowerCase();
+  const prodStatus = String(dbProduct?.metadata?.stock_status || "").toLowerCase();
+  const isBackendPreorder = optStatus === "preorder_backend" || prodStatus === "preorder_backend";
 
   if (optStatus === "sold_out" || optStatus === "out_of_stock") {
     const vName = extractRawVariantName(item, "ro");
@@ -152,6 +154,7 @@ export function isItemUnavailableOrSoldOut(
   if (
     !isSoftStock &&
     !isPreorder &&
+    !isBackendPreorder &&
     typeof dbProduct.stock_quantity === "number" &&
     dbProduct.stock_quantity <= 0
   ) {

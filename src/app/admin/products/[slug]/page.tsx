@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Product } from "@/lib/api";
 import { getAdminProductBySlug, updateProductAdmin } from "@/app/actions/admin-products";
-import { ArrowLeft, Save, Loader2, ExternalLink, PackageCheck, Clock, Ban, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, Save, Loader2, ExternalLink, PackageCheck, Clock, Ban, Eye, EyeOff, EyeClosed } from "lucide-react";
 import Link from "next/link";
 import { GeneralInfoTab } from "../../components/product-editor/GeneralInfoTab";
 import { VariantsEditor } from "../../components/product-editor/VariantsEditor";
@@ -56,7 +56,7 @@ export default function ProductEditorPage() {
     setProduct(prev => prev ? { ...prev, [field]: value } : null);
   };
 
-  type ProductStockStatus = 'in_stock' | 'preorder' | 'sold_out';
+  type ProductStockStatus = 'in_stock' | 'preorder' | 'preorder_backend' | 'sold_out';
 
   const applyGlobalStockStatus = (nextStatus: ProductStockStatus) => {
     setProduct(prev => {
@@ -256,22 +256,25 @@ export default function ProductEditorPage() {
     (acc, opt) => {
       const st = opt.stock_status || 'in_stock';
       if (st === 'preorder') acc.preorder += 1;
+      else if (st === 'preorder_backend') acc.preorder_backend += 1;
       else if (st === 'sold_out') acc.sold_out += 1;
       else acc.in_stock += 1;
       return acc;
     },
-    { in_stock: 0, preorder: 0, sold_out: 0 }
+    { in_stock: 0, preorder: 0, preorder_backend: 0, sold_out: 0 }
   );
 
-  const resolvedGlobalStatus: 'in_stock' | 'preorder' | 'sold_out' | 'mixed' = (() => {
+  const resolvedGlobalStatus: 'in_stock' | 'preorder' | 'preorder_backend' | 'sold_out' | 'mixed' = (() => {
     if (variantOptions.length > 0) {
       if (variantStatusCounts.in_stock === variantOptions.length) return 'in_stock';
       if (variantStatusCounts.preorder === variantOptions.length) return 'preorder';
+      if (variantStatusCounts.preorder_backend === variantOptions.length) return 'preorder_backend';
       if (variantStatusCounts.sold_out === variantOptions.length) return 'sold_out';
       return 'mixed';
     }
     const metaStatus = (product as any).metadata?.stock_status || (product as any).stock_status;
     if (metaStatus === 'sold_out') return 'sold_out';
+    if (metaStatus === 'preorder_backend') return 'preorder_backend';
     if (metaStatus === 'preorder' || (product as any).metadata?.is_preorder === true) return 'preorder';
     return 'in_stock';
   })();
@@ -340,6 +343,11 @@ export default function ProductEditorPage() {
                   Precomandă
                 </span>
               )}
+              {resolvedGlobalStatus === 'preorder_backend' && (
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-100 text-indigo-800">
+                  Precomandă (Doar Backend)
+                </span>
+              )}
               {resolvedGlobalStatus === 'sold_out' && (
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-red-100 text-red-700">
                   Stoc Epuizat
@@ -347,7 +355,7 @@ export default function ProductEditorPage() {
               )}
               {resolvedGlobalStatus === 'mixed' && (
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-slate-100 text-slate-700">
-                  Mixt ({variantStatusCounts.in_stock} stoc · {variantStatusCounts.preorder} precomandă · {variantStatusCounts.sold_out} epuizat)
+                  Mixt ({variantStatusCounts.in_stock} stoc{variantStatusCounts.preorder > 0 ? ` · ${variantStatusCounts.preorder} precomandă` : ''}{variantStatusCounts.preorder_backend > 0 ? ` · ${variantStatusCounts.preorder_backend} backend` : ''}{variantStatusCounts.sold_out > 0 ? ` · ${variantStatusCounts.sold_out} epuizat` : ''})
                 </span>
               )}
               {statusDirty && (
@@ -357,14 +365,16 @@ export default function ProductEditorPage() {
               )}
             </div>
             <p className="text-[11px] sm:text-xs text-slate-500 font-medium">
-              {variantOptions.length > 0
-                ? `Schimbă rapid statusul pentru toate cele ${variantOptions.length} variante (sau individual din tab-ul Variante).`
-                : 'Setează rapid dacă produsul este disponibil în stoc, pe precomandă sau epuizat.'}
+              {resolvedGlobalStatus === 'preorder_backend' || variantStatusCounts.preorder_backend > 0
+                ? 'Precomandă (Doar Backend): public apare În Stoc pentru clienți, dar comenzile sunt reținute automat de la emailurile fulfillment până îl treci pe În Stoc.'
+                : variantOptions.length > 0
+                  ? `Schimbă rapid statusul pentru toate cele ${variantOptions.length} variante (sau individual din tab-ul Variante).`
+                  : 'Setează rapid dacă produsul este disponibil în stoc, precomandă publică, precomandă doar backend sau epuizat.'}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <div className="grid grid-cols-3 sm:inline-flex bg-slate-100 p-1 rounded-xl gap-1 w-full sm:w-auto">
+            <div className="grid grid-cols-2 sm:inline-flex bg-slate-100 p-1 rounded-xl gap-1 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => applyGlobalStockStatus('in_stock')}
@@ -388,6 +398,19 @@ export default function ProductEditorPage() {
               >
                 <Clock size={14} className="shrink-0" />
                 <span>Precomandă</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => applyGlobalStockStatus('preorder_backend')}
+                title="Public apare În Stoc, dar în backend blochează trimiterea către fulfillment până trece pe În Stoc"
+                className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  resolvedGlobalStatus === 'preorder_backend'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-indigo-700 hover:bg-white/60'
+                }`}
+              >
+                <EyeClosed size={14} className="shrink-0" />
+                <span>Precomandă (Backend)</span>
               </button>
               <button
                 type="button"

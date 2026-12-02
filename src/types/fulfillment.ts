@@ -21,6 +21,7 @@ export interface BlockedFulfillmentItem {
   variant?: string;
   reasonCode:
     | 'live_preorder'
+    | 'live_preorder_backend'
     | 'live_sold_out'
     | 'live_zero_stock'
     | 'product_inactive'

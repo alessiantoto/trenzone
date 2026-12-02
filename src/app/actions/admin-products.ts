@@ -290,6 +290,8 @@ export async function updateProductAdmin(product: Partial<Product> & { id: strin
   revalidatePath('/en/about', 'page');
   revalidatePath('/ro/about', 'page');
   revalidatePath('/admin/products');
+  revalidatePath('/admin/fulfillment');
+  revalidatePath('/admin/orders');
   const resolvedSlug = product.slug || data?.slug;
   if (resolvedSlug) {
     revalidatePath(`/ro/product/${resolvedSlug}`, 'page');
@@ -416,6 +418,8 @@ export async function deleteProductAdmin(id: string, imageUrls?: string[]) {
   revalidatePath('/en/about', 'page');
   revalidatePath('/ro/about', 'page');
   revalidatePath('/admin/products');
+  revalidatePath('/admin/fulfillment');
+  revalidatePath('/admin/orders');
   await purgeCloudflareProductUrls();
   return { success: true };
 }
@@ -485,6 +489,8 @@ export async function toggleProductStatus(id: string, isActive: boolean) {
   revalidatePath('/api/feeds/google-merchant');
   revalidatePath('/sitemap.xml');
   revalidatePath('/admin/products');
+  revalidatePath('/admin/fulfillment');
+  revalidatePath('/admin/orders');
   revalidatePath('/en/programs', 'page');
   revalidatePath('/ro/programs', 'page');
   revalidatePath('/en/shop', 'page');

@@ -814,9 +814,31 @@ export default function ProductsPage() {
                           PDF Nelimitat
                         </span>
                       ) : (
-                        <span className={`text-sm font-bold ${product.inventory > 10 ? 'text-slate-700' : product.inventory > 0 ? 'text-orange-500' : 'text-red-500'}`}>
-                          {product.inventory} în stoc
-                        </span>
+                        <div className="flex flex-col items-start gap-1">
+                          <span className={`text-sm font-bold ${product.inventory > 10 ? 'text-slate-700' : product.inventory > 0 ? 'text-orange-500' : 'text-red-500'}`}>
+                            {product.inventory} în stoc
+                          </span>
+                          {(() => {
+                            const opts = Array.isArray(product.rawVariants) ? product.rawVariants : [];
+                            const backendPreCount = opts.filter((o: any) => o?.stock_status === 'preorder_backend').length;
+                            const preCount = opts.filter((o: any) => o?.stock_status === 'preorder').length;
+                            const metaSt = product.metadata?.stock_status;
+                            return (
+                              <div className="flex flex-wrap gap-1">
+                                {(backendPreCount > 0 || metaSt === 'preorder_backend') && (
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-[10px] font-black text-indigo-700">
+                                    {backendPreCount > 0 ? `${backendPreCount} var. Precomandă Backend` : 'Precomandă Backend'}
+                                  </span>
+                                )}
+                                {(preCount > 0 || metaSt === 'preorder') && (
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-[10px] font-black text-amber-700">
+                                    {preCount > 0 ? `${preCount} var. Precomandă` : 'Precomandă'}
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })()}
+                        </div>
                       )}
                     </td>
 

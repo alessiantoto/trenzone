@@ -311,7 +311,11 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
     product.is_active === false ||
     (product as any).stock_status === 'sold_out' ||
     (product as any).metadata?.stock_status === 'sold_out' ||
-    (!isSoftStock && typeof product.stock_quantity === 'number' && product.stock_quantity <= 0 && currentVariantStatus !== 'preorder');
+    (!isSoftStock &&
+      typeof product.stock_quantity === 'number' &&
+      product.stock_quantity <= 0 &&
+      currentVariantStatus !== 'preorder' &&
+      currentVariantStatus !== 'preorder_backend');
   const isCurrentVariantSoldOut = currentVariantStatus === 'sold_out' || isProductOutOfStock;
   const numericPrice = getProductPrice(product.price, currency) || 0;
   const numericOriginalPrice = getProductPrice(product.originalPrice, currency) || numericPrice;
@@ -336,11 +340,14 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
       return optName === selectedVariant;
     });
 
+    const publicOptStatus =
+      activeOpt?.stock_status === 'preorder_backend' ? 'in_stock' : activeOpt?.stock_status;
+
     const added = addItem(product, combinedVariantName ? {
       name: combinedVariantName,
       image: activeOpt?.image,
       imageIndex: finalImageIndex !== -1 ? finalImageIndex : (activeOpt?.imageIndex || 0),
-      stock_status: activeOpt?.stock_status,
+      stock_status: publicOptStatus,
     } : undefined, standardQuantity);
 
     if (added) {
@@ -910,6 +917,10 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
                     const optName = typeof o.name === 'object' ? o.name[locale] || o.name['ro'] : o.name;
                     return optName === selectedVariant;
                   });
+                  const rawProdStock = (product as any).stock_status;
+                  const publicProdStock = rawProdStock === 'preorder_backend' ? 'in_stock' : rawProdStock;
+                  const publicOptStock =
+                    currentOpt?.stock_status === 'preorder_backend' ? 'in_stock' : currentOpt?.stock_status;
                   // Send as multiple separate items so cart calculations apply
                   for (let i = 0; i < standardQuantity; i++) {
                     items.push({
@@ -921,13 +932,13 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
                       is_digital: isDigitalProd,
                       specs_summary: (product as any).specs_summary,
                       name: product.name,
-                      stock_status: currentOpt?.stock_status || (product as any).stock_status,
+                      stock_status: publicOptStock || publicProdStock,
                       is_preorder: isCurrentVariantPreorder,
                       selectedVariant: combinedVariantName
                         ? {
                             name: combinedVariantName,
                             image: currentOpt?.image,
-                            stock_status: currentOpt?.stock_status,
+                            stock_status: publicOptStock,
                           }
                         : undefined
                     });

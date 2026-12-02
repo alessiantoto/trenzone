@@ -865,18 +865,9 @@ function evaluatePhysicalItemLiveStock(
     };
   }
 
-  if (typeof matchedProduct.stock_quantity === 'number' && matchedProduct.stock_quantity <= 0) {
-    return {
-      isInStockLive: false,
-      statusLabel: 'Stoc 0',
-      blockedReason: {
-        productName: productLabel,
-        variant: variantLabel,
-        reasonCode: 'live_zero_stock',
-        reasonLabel: 'Stoc 0 în catalog',
-      },
-    };
-  }
+  const productMetaStatus = String(matchedProduct.metadata?.stock_status || '')
+    .trim()
+    .toLowerCase();
 
   const options: any[] = Array.isArray(matchedProduct.variants?.options)
     ? matchedProduct.variants.options
@@ -933,6 +924,18 @@ function evaluatePhysicalItemLiveStock(
       const optStatus = String(matchedOption.stock_status || 'in_stock')
         .trim()
         .toLowerCase();
+      if (optStatus === 'preorder_backend') {
+        return {
+          isInStockLive: false,
+          statusLabel: 'Precomandă (Doar Backend)',
+          blockedReason: {
+            productName: productLabel,
+            variant: variantLabel,
+            reasonCode: 'live_preorder_backend',
+            reasonLabel: 'Precomandă (Doar Backend) — așteaptă intrarea în stoc',
+          },
+        };
+      }
       if (optStatus === 'preorder') {
         return {
           isInStockLive: false,
@@ -969,6 +972,18 @@ function evaluatePhysicalItemLiveStock(
           },
         };
       }
+      if (typeof matchedProduct.stock_quantity === 'number' && matchedProduct.stock_quantity <= 0) {
+        return {
+          isInStockLive: false,
+          statusLabel: 'Stoc 0',
+          blockedReason: {
+            productName: productLabel,
+            variant: variantLabel,
+            reasonCode: 'live_zero_stock',
+            reasonLabel: 'Stoc 0 în catalog',
+          },
+        };
+      }
       return {
         isInStockLive: true,
         statusLabel: 'În stoc curent',
@@ -976,13 +991,30 @@ function evaluatePhysicalItemLiveStock(
     }
 
     // No exact option matched: check if all options are non-in-stock, else fail closed
-    const allPreorder = options.every(
-      (o) => String(o?.stock_status || '').trim().toLowerCase() === 'preorder'
+    const allPreorderBackend = options.every(
+      (o) => String(o?.stock_status || '').trim().toLowerCase() === 'preorder_backend'
     );
+    const allPreorder = options.every((o) => {
+      const st = String(o?.stock_status || '').trim().toLowerCase();
+      return st === 'preorder' || st === 'preorder_backend';
+    });
     const allSoldOut = options.every((o) => {
       const st = String(o?.stock_status || '').trim().toLowerCase();
       return st === 'sold_out' || st === 'out_of_stock';
     });
+
+    if (allPreorderBackend) {
+      return {
+        isInStockLive: false,
+        statusLabel: 'Precomandă (Doar Backend)',
+        blockedReason: {
+          productName: productLabel,
+          variant: variantLabel,
+          reasonCode: 'live_preorder_backend',
+          reasonLabel: 'Precomandă (Doar Backend) — așteaptă intrarea în stoc',
+        },
+      };
+    }
 
     if (allPreorder) {
       return {
@@ -1018,6 +1050,58 @@ function evaluatePhysicalItemLiveStock(
         variant: variantLabel,
         reasonCode: 'variant_unmatched',
         reasonLabel: 'Variantă neidentificată — verificare stoc necesară',
+      },
+    };
+  }
+
+  if (productMetaStatus === 'preorder_backend') {
+    return {
+      isInStockLive: false,
+      statusLabel: 'Precomandă (Doar Backend)',
+      blockedReason: {
+        productName: productLabel,
+        variant: variantLabel,
+        reasonCode: 'live_preorder_backend',
+        reasonLabel: 'Precomandă (Doar Backend) — așteaptă intrarea în stoc',
+      },
+    };
+  }
+
+  if (productMetaStatus === 'preorder' || matchedProduct.metadata?.is_preorder === true) {
+    return {
+      isInStockLive: false,
+      statusLabel: 'Precomandă în catalog',
+      blockedReason: {
+        productName: productLabel,
+        variant: variantLabel,
+        reasonCode: 'live_preorder',
+        reasonLabel: 'Precomandă în catalog',
+      },
+    };
+  }
+
+  if (productMetaStatus === 'sold_out' || productMetaStatus === 'out_of_stock') {
+    return {
+      isInStockLive: false,
+      statusLabel: 'Epuizat în catalog',
+      blockedReason: {
+        productName: productLabel,
+        variant: variantLabel,
+        reasonCode: 'live_sold_out',
+        reasonLabel: 'Stoc epuizat în catalog',
+      },
+    };
+  }
+
+  if (typeof matchedProduct.stock_quantity === 'number' && matchedProduct.stock_quantity <= 0) {
+    return {
+      isInStockLive: false,
+      statusLabel: 'Stoc 0',
+      blockedReason: {
+        productName: productLabel,
+        variant: variantLabel,
+        reasonCode: 'live_zero_stock',
+        reasonLabel: 'Stoc 0 în catalog',
       },
     };
   }

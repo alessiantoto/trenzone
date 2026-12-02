@@ -29,6 +29,7 @@ export function VariantsEditor({ product, onChange }: VariantsEditorProps) {
     { value: 'in_stock', label: 'În stoc', color: 'text-green-600 bg-green-50' },
     { value: 'sold_out', label: 'Epuizat', color: 'text-red-600 bg-red-50' },
     { value: 'preorder', label: 'Precomandă', color: 'text-amber-600 bg-amber-50' },
+    { value: 'preorder_backend', label: 'Precomandă (Backend)', color: 'text-indigo-700 bg-indigo-50' },
   ];
 
   const badgePresets = ['PRECOMANDĂ', 'BEST SELLER', 'LIMITED', 'POPULAR', 'NOU'];
@@ -205,7 +206,7 @@ export function VariantsEditor({ product, onChange }: VariantsEditorProps) {
                   </div>
 
                   {/* Status Dropdown */}
-                  <div className="relative col-span-1 sm:w-36 min-w-0">
+                  <div className="relative col-span-1 sm:w-44 min-w-0">
                     <label className="text-[10px] font-black uppercase text-slate-400 mb-1 block">Status Stoc</label>
                     <button 
                       type="button"
@@ -218,7 +219,7 @@ export function VariantsEditor({ product, onChange }: VariantsEditorProps) {
                       <ChevronDown size={14} className={`text-slate-400 shrink-0 transition-transform ${openDropdown === idx ? 'rotate-180' : ''}`} />
                     </button>
                     {openDropdown === idx && (
-                      <div className="absolute top-full mt-1 right-0 w-full min-w-[140px] bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden z-30 py-1">
+                      <div className="absolute top-full mt-1 right-0 w-full min-w-[205px] bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden z-30 py-1">
                         {statusOptions.map(option => (
                           <button
                             key={option.value}

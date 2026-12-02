@@ -351,7 +351,9 @@ export const useCartStore = create<CartState>()(
             const matchedOpt = item.selectedVariant
               ? findMatchingCartVariantOption(match, item.selectedVariant)
               : null;
-            const nextVariantStockStatus = matchedOpt?.stock_status ?? item.selectedVariant?.stock_status;
+            const rawNextOptStatus = matchedOpt?.stock_status ?? item.selectedVariant?.stock_status;
+            const nextVariantStockStatus =
+              rawNextOptStatus === 'preorder_backend' ? 'in_stock' : rawNextOptStatus;
             const variantStatusChanged = Boolean(
               item.selectedVariant &&
               nextVariantStockStatus !== item.selectedVariant.stock_status

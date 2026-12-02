@@ -1,7 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 import * as React from 'react';
 import { Html, Head, Body, Preview } from '@react-email/components';
-import { FulfillmentOrderSummary } from '@/types/fulfillment';
+import {
+  FulfillmentOrderSummary,
+  getFulfillmentOrderParcelStats,
+  buildSameRecipientOrderMap,
+} from '@/types/fulfillment';
 import { getSiteUrl } from '@/lib/site-config';
 
 interface FulfillmentDispatchEmailProps {
@@ -59,6 +63,8 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
 
   const roOrders = orders.filter(o => isRo(o.country));
   const intlOrders = orders.filter(o => !isRo(o.country));
+  const sameRecipientMap = buildSameRecipientOrderMap(orders);
+  const multiProductOrdersCount = orders.filter(o => getFulfillmentOrderParcelStats(o.items).isMultiProductParcel).length;
 
   const countryGroups = [
     {
@@ -245,9 +251,8 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                         CSV
                       </span>
                     </td>
-                    <td style={{ verticalAlign: 'middle', fontSize: '12px', color: '#065f46' }}>
-                      <strong>Fișier CSV atașat:</strong> În acest email este inclus tabelul complet 
-                      <strong style={{ color: '#047857' }}> (.csv)</strong> pentru import rapid în sistemul dvs. de gestiune / etichetare depozit.
+                    <td style={{ verticalAlign: 'middle', fontSize: '12px', color: '#065f46', lineHeight: '1.45' }}>
+                      <strong>Fișier CSV atașat (1 Rând = 1 Livrare / 1 Colet):</strong> Toate produsele din aceeași comandă sunt grupate pe <strong>același rând</strong> al destinatarului (fără împărțire pe rânduri separate).
                     </td>
                   </tr>
                 </tbody>
@@ -291,8 +296,11 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                     <tr>
                       <td style={{ verticalAlign: 'middle' }}>
                         <strong style={{ fontSize: '12px', color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                          Sumar Cules Articole din Depozit (Picking List)
+                          1. Sumar Cules Articole din Depozit (Picking List)
                         </strong>
+                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                          Cantități totale de adunat din raft. Împachetarea pe colete/destinatari este mai jos (1 card = 1 singur colet).
+                        </div>
                       </td>
                       <td style={{ textAlign: 'right', verticalAlign: 'middle', fontSize: '11px', color: '#64748b', fontWeight: 700 }}>
                         Total: {totalItemsCount} buc.
@@ -376,9 +384,26 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
           </div>
 
           {/* ══════════════════════════════════════════════════════════ */}
-          {/* 🌍 2. ORDERS GROUPED BY COUNTRY (ROMANIA vs INTL)          */}
+          {/* 📦 2. ORDERS GROUPED BY COUNTRY (1 CARD = 1 SINGUR COLET)  */}
           {/* ══════════════════════════════════════════════════════════ */}
           <div style={{ padding: '24px 28px' }}>
+            {orders.length > 0 && (
+              <div style={{
+                backgroundColor: '#fdf2f8',
+                border: '1px solid #fbcfe8',
+                borderRadius: '12px',
+                padding: '12px 16px',
+                marginBottom: '18px'
+              }}>
+                <div style={{ fontSize: '12px', fontWeight: 900, color: '#9d174d', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+                  2. Listă Livrări per Destinatar (1 Card = 1 Singur Colet)
+                </div>
+                <div style={{ fontSize: '11px', color: '#831843', marginTop: '3px', lineHeight: '1.45' }}>
+                  Fiecare card de mai jos reprezintă <strong>o singură livrare</strong> către un destinatar. Toate produsele din același card trebuie puse <strong>împreună în același colet</strong>{multiProductOrdersCount > 0 ? ` (${multiProductOrdersCount} ${multiProductOrdersCount === 1 ? 'comandă conține' : 'comenzi conțin'} mai multe produse în același colet)` : ''}.
+                </div>
+              </div>
+            )}
+
             {orders.length === 0 ? (
               <div style={{
                 textAlign: 'center',
@@ -420,7 +445,7 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                               borderRadius: '6px',
                               color: '#334155'
                             }}>
-                              {group.orders.length} {group.orders.length === 1 ? 'comandă' : 'comenzi'}
+                              {group.orders.length} {group.orders.length === 1 ? 'livrare' : 'livrări'}
                             </span>
                           </td>
                         </tr>
@@ -428,23 +453,25 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                     </table>
                   </div>
 
-                  {/* Orders in this Group */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  {/* Orders in this Group (each card = 1 single parcel/delivery) */}
+                  <div>
                     {group.orders.map((order, oIdx) => {
                       const isCod = order.paymentMethod === 'cod';
+                      const parcelStats = getFulfillmentOrderParcelStats(order.items || []);
+                      const siblingOrders = sameRecipientMap.get(order.id) || [];
 
                       return (
                         <div key={order.id || oIdx} style={{
-                          border: '1px solid #e2e8f0',
+                          border: parcelStats.isMultiProductParcel ? '2px solid #f472b6' : '1px solid #cbd5e1',
                           borderRadius: '14px',
                           overflow: 'hidden',
                           backgroundColor: '#ffffff',
-                          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-                          marginBottom: '14px'
+                          boxShadow: '0 2px 6px rgba(15, 23, 42, 0.05)',
+                          marginBottom: '16px'
                         }}>
                           {/* Order Card Header */}
                           <div style={{
-                            backgroundColor: '#f8fafc',
+                            backgroundColor: parcelStats.isMultiProductParcel ? '#fdf2f8' : '#f8fafc',
                             padding: '10px 16px',
                             borderBottom: '1px solid #e2e8f0'
                           }}>
@@ -457,15 +484,30 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                                       color: '#ffffff',
                                       fontSize: '10px',
                                       fontWeight: 900,
-                                      padding: '2px 6px',
+                                      padding: '2px 7px',
                                       borderRadius: '4px',
                                       marginRight: '8px'
                                     }}>
-                                      #{oIdx + 1}
+                                      COLET #{oIdx + 1}
                                     </span>
                                     <strong style={{ fontSize: '14px', color: '#0f172a' }}>{order.id}</strong>
                                     <span style={{ fontSize: '11px', color: '#64748b', marginLeft: '8px' }}>
                                       {order.date}
+                                    </span>
+                                    <span style={{
+                                      display: 'inline-block',
+                                      marginLeft: '8px',
+                                      backgroundColor: parcelStats.isMultiProductParcel ? '#e32f8c' : '#e2e8f0',
+                                      color: parcelStats.isMultiProductParcel ? '#ffffff' : '#334155',
+                                      fontSize: '10px',
+                                      fontWeight: 900,
+                                      padding: '2px 8px',
+                                      borderRadius: '999px',
+                                      textTransform: 'uppercase'
+                                    }}>
+                                      {parcelStats.isMultiProductParcel
+                                        ? `${parcelStats.distinctItemsCount} ${parcelStats.distinctItemsCount === 1 ? 'produs' : 'produse'} · ${parcelStats.totalPiecesCount} buc. (1 SINGUR COLET)`
+                                        : '1 buc. (1 colet)'}
                                     </span>
                                   </td>
                                   <td style={{ textAlign: 'right', verticalAlign: 'middle' }}>
@@ -477,7 +519,8 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                                         fontWeight: 900,
                                         padding: '4px 10px',
                                         borderRadius: '6px',
-                                        border: '1px solid #fde68a'
+                                        border: '1px solid #fde68a',
+                                        display: 'inline-block'
                                       }}>
                                         RAMBURS DE ÎNCASAT: {order.total}
                                       </span>
@@ -489,7 +532,8 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                                         fontWeight: 900,
                                         padding: '4px 10px',
                                         borderRadius: '6px',
-                                        border: '1px solid #bbf7d0'
+                                        border: '1px solid #bbf7d0',
+                                        display: 'inline-block'
                                       }}>
                                         ACHITAT CARD (0 DE ÎNCASAT)
                                       </span>
@@ -500,14 +544,28 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                             </table>
                           </div>
 
+                          {/* Alert if same recipient has multiple separate orders in this batch */}
+                          {siblingOrders.length > 0 && (
+                            <div style={{
+                              backgroundColor: '#fffbeb',
+                              borderBottom: '1px solid #fde68a',
+                              padding: '8px 16px',
+                              fontSize: '11px',
+                              color: '#92400e',
+                              fontWeight: 700
+                            }}>
+                              Atenție: același destinatar ({order.customer}) mai apare și în comanda {siblingOrders.join(', ')} din acest lot.
+                            </div>
+                          )}
+
                           {/* Customer & Address Details */}
-                          <div style={{ padding: '12px 16px', borderBottom: '1px solid #f1f5f9' }}>
+                          <div style={{ padding: '12px 16px', borderBottom: '1px solid #e2e8f0' }}>
                             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
                               <tbody>
                                 <tr>
                                   <td style={{ width: '50%', verticalAlign: 'top', paddingRight: '10px' }}>
                                     <div style={{ color: '#64748b', fontSize: '10px', fontWeight: 800, textTransform: 'uppercase' }}>
-                                      Destinatar
+                                      Destinatar (Livrare Unică)
                                     </div>
                                     <div style={{ fontWeight: 800, color: '#0f172a', fontSize: '13px', marginTop: '2px' }}>
                                       {order.customer}
@@ -521,7 +579,7 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                                   </td>
                                   <td style={{ width: '50%', verticalAlign: 'top', paddingLeft: '10px', borderLeft: '1px solid #f1f5f9' }}>
                                     <div style={{ color: '#64748b', fontSize: '10px', fontWeight: 800, textTransform: 'uppercase' }}>
-                                      Adresă Livrare
+                                      Adresă Livrare · {order.shippingType === 'pudo' ? 'Easybox / Locker' : 'Curier Domiciliu'}
                                     </div>
                                     <div style={{ fontWeight: 700, color: '#0f172a', marginTop: '2px' }}>
                                       {order.address}
@@ -536,19 +594,19 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
 
                             {/* Gift & Priority notes */}
                             {(order.priorityProcessing || order.giftPackaging || order.giftMessage) && (
-                              <div style={{ marginTop: '8px', paddingTop: '6px', borderTop: '1px dashed #e2e8f0', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                              <div style={{ marginTop: '8px', paddingTop: '6px', borderTop: '1px dashed #e2e8f0' }}>
                                 {order.priorityProcessing && (
-                                  <span style={{ backgroundColor: '#ffedd5', color: '#9a3412', fontSize: '10px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px' }}>
+                                  <span style={{ display: 'inline-block', marginRight: '6px', backgroundColor: '#ffedd5', color: '#9a3412', fontSize: '10px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px' }}>
                                     PRIORITAR
                                   </span>
                                 )}
                                 {order.giftPackaging && (
-                                  <span style={{ backgroundColor: '#fce7f3', color: '#9d174d', fontSize: '10px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px' }}>
+                                  <span style={{ display: 'inline-block', marginRight: '6px', backgroundColor: '#fce7f3', color: '#9d174d', fontSize: '10px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px' }}>
                                     AMBALAJ CADOU
                                   </span>
                                 )}
                                 {order.giftMessage && (
-                                  <span style={{ fontSize: '11px', color: '#831843', fontStyle: 'italic', display: 'block', width: '100%', marginTop: '2px' }}>
+                                  <span style={{ fontSize: '11px', color: '#831843', fontStyle: 'italic', display: 'block', marginTop: '4px' }}>
                                     Notă cadou: &ldquo;{order.giftMessage}&rdquo;
                                   </span>
                                 )}
@@ -556,13 +614,38 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                             )}
                           </div>
 
+                          {/* Multi-product same-parcel banner */}
+                          <div style={{
+                            backgroundColor: parcelStats.isMultiProductParcel ? '#eef2ff' : '#f8fafc',
+                            padding: '8px 16px',
+                            borderBottom: '1px solid #e2e8f0'
+                          }}>
+                            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                              <tbody>
+                                <tr>
+                                  <td style={{ verticalAlign: 'middle', fontSize: '11px', fontWeight: 800, color: parcelStats.isMultiProductParcel ? '#312e81' : '#334155' }}>
+                                    {parcelStats.isMultiProductParcel
+                                      ? `ACEEAȘI LIVRARE: Puneți TOATE cele ${parcelStats.distinctItemsCount} articole (${parcelStats.totalPiecesCount} buc.) de mai jos într-un SINGUR colet pentru ${order.customer}`
+                                      : `Conținut colet (${parcelStats.totalPiecesCount} buc.) pentru ${order.customer}`}
+                                  </td>
+                                  <td style={{ textAlign: 'right', verticalAlign: 'middle', fontSize: '10px', fontWeight: 800, color: '#64748b' }}>
+                                    {order.id}
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+
                           {/* Items with visual product images */}
                           <div style={{ padding: '10px 16px', backgroundColor: '#ffffff' }}>
                             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
                               <tbody>
                                 {order.items.map((item, iIdx) => (
-                                  <tr key={iIdx} style={{ borderBottom: iIdx === order.items.length - 1 ? 'none' : '1px solid #f8fafc' }}>
-                                    <td style={{ width: '40px', padding: '6px 0', verticalAlign: 'middle' }}>
+                                  <tr key={iIdx} style={{ borderBottom: iIdx === order.items.length - 1 ? 'none' : '1px solid #f1f5f9' }}>
+                                    <td style={{ width: '24px', padding: '7px 0', verticalAlign: 'middle', fontSize: '11px', fontWeight: 800, color: '#94a3b8' }}>
+                                      {iIdx + 1}.
+                                    </td>
+                                    <td style={{ width: '40px', padding: '7px 0', verticalAlign: 'middle' }}>
                                       <span style={{
                                         backgroundColor: '#0f172a',
                                         color: '#ffffff',
@@ -575,7 +658,7 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                                         {item.quantity}x
                                       </span>
                                     </td>
-                                    <td style={{ width: '40px', padding: '6px 6px', verticalAlign: 'middle' }}>
+                                    <td style={{ width: '40px', padding: '7px 6px', verticalAlign: 'middle' }}>
                                       {item.image ? (
                                         <img
                                           src={resolveImg(item.image)}
@@ -609,7 +692,7 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                                         </div>
                                       )}
                                     </td>
-                                    <td style={{ padding: '6px 6px', verticalAlign: 'middle' }}>
+                                    <td style={{ padding: '7px 6px', verticalAlign: 'middle' }}>
                                       <span style={{ fontWeight: 800, color: '#0f172a' }}>{item.name}</span>
                                       {item.variant && (
                                         <span style={{
@@ -628,12 +711,34 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                                       )}
                                     </td>
                                     {item.sku && (
-                                      <td style={{ width: '110px', textAlign: 'right', padding: '6px 0', color: '#64748b', fontSize: '11px', fontFamily: 'monospace' }}>
+                                      <td style={{ width: '110px', textAlign: 'right', padding: '7px 0', color: '#64748b', fontSize: '11px', fontFamily: 'monospace' }}>
                                         SKU: {item.sku}
                                       </td>
                                     )}
                                   </tr>
                                 ))}
+                              </tbody>
+                            </table>
+                          </div>
+
+                          {/* Card Footer Confirmation */}
+                          <div style={{
+                            backgroundColor: '#f8fafc',
+                            padding: '7px 16px',
+                            borderTop: '1px solid #e2e8f0',
+                            fontSize: '11px',
+                            color: '#475569'
+                          }}>
+                            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                              <tbody>
+                                <tr>
+                                  <td>
+                                    <strong>Total Colet #{oIdx + 1} ({order.id}):</strong> {parcelStats.totalPiecesCount} {parcelStats.totalPiecesCount === 1 ? 'bucată' : 'bucăți'} · Destinatar: <strong style={{ color: '#0f172a' }}>{order.customer}</strong>
+                                  </td>
+                                  <td style={{ textAlign: 'right', fontWeight: 800, color: '#0f172a' }}>
+                                    1 Livrare / 1 AWB
+                                  </td>
+                                </tr>
                               </tbody>
                             </table>
                           </div>

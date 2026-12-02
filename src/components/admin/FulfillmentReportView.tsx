@@ -36,6 +36,7 @@ import {
   formatRomaniaDateTime,
   formatRomaniaTime,
   getFulfillmentScheduleInfo,
+  getFulfillmentOrderParcelStats,
   type FulfillmentDispatchLog,
   type FulfillmentOrderSnapshot,
   type FulfillmentSettings,
@@ -110,10 +111,10 @@ function buildReportCsv(logs: FulfillmentDispatchLog[]): string {
     'Total',
     'Moneda',
     'Ramburs_De_Incasat',
-    'Produs',
-    'Varianta',
-    'Cantitate',
-    'SKU',
+    'Tip_Colet',
+    'Total_Bucati_In_Colet',
+    'Produse_In_Acelasi_Colet',
+    'SKU_URI',
   ];
 
   const rows: string[] = [headers.join(',')];
@@ -162,33 +163,35 @@ function buildReportCsv(logs: FulfillmentDispatchLog[]): string {
       const items = Array.isArray(order.items) && order.items.length > 0
         ? order.items
         : [{ name: 'Produs', variant: '', quantity: 1, sku: '' }];
+      const stats = getFulfillmentOrderParcelStats(items);
+      const parcelType = stats.isMultiProductParcel
+        ? `COLET MULTI-PRODUS (${stats.totalPiecesCount} buc. in acelasi colet)`
+        : 'Colet simplu (1 buc.)';
 
-      for (const item of items) {
-        rows.push(
-          [
-            escapeCsvCell(log.id),
-            escapeCsvCell(roDateTime),
-            escapeCsvCell(triggerLabel),
-            escapeCsvCell(log.status),
-            escapeCsvCell(recipient),
-            escapeCsvCell(cc),
-            escapeCsvCell(log.subject || ''),
-            escapeCsvCell(order.orderNumber || order.id),
-            escapeCsvCell(order.customerName),
-            escapeCsvCell(order.city),
-            escapeCsvCell(order.country || 'RO'),
-            escapeCsvCell(order.shippingType === 'pudo' ? 'Easybox / Locker' : 'Curier Domiciliu'),
-            escapeCsvCell(isCod ? 'Ramburs' : 'Card Stripe'),
-            escapeCsvCell(totalStr),
-            escapeCsvCell(currency),
-            escapeCsvCell(codAmount),
-            escapeCsvCell(item.name),
-            escapeCsvCell(item.variant || 'Standard'),
-            escapeCsvCell(item.quantity || 1),
-            escapeCsvCell(item.sku || ''),
-          ].join(',')
-        );
-      }
+      rows.push(
+        [
+          escapeCsvCell(log.id),
+          escapeCsvCell(roDateTime),
+          escapeCsvCell(triggerLabel),
+          escapeCsvCell(log.status),
+          escapeCsvCell(recipient),
+          escapeCsvCell(cc),
+          escapeCsvCell(log.subject || ''),
+          escapeCsvCell(order.orderNumber || order.id),
+          escapeCsvCell(order.customerName),
+          escapeCsvCell(order.city),
+          escapeCsvCell(order.country || 'RO'),
+          escapeCsvCell(order.shippingType === 'pudo' ? 'Easybox / Locker' : 'Curier Domiciliu'),
+          escapeCsvCell(isCod ? 'Ramburs' : 'Card Stripe'),
+          escapeCsvCell(totalStr),
+          escapeCsvCell(currency),
+          escapeCsvCell(codAmount),
+          escapeCsvCell(parcelType),
+          escapeCsvCell(stats.totalPiecesCount),
+          escapeCsvCell(stats.formattedParcelSummary),
+          escapeCsvCell(stats.formattedSkuList),
+        ].join(',')
+      );
     }
   }
 
@@ -1036,6 +1039,13 @@ export function FulfillmentReportView({
                                       </span>
                                     </td>
                                     <td className="py-2.5 px-3">
+                                      {getFulfillmentOrderParcelStats(o.items).isMultiProductParcel && (
+                                        <div className="mb-1.5">
+                                          <span className="inline-block text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-pink-50 text-[#c41a72] border border-pink-200">
+                                            {getFulfillmentOrderParcelStats(o.items).totalPiecesCount} buc. · Același colet
+                                          </span>
+                                        </div>
+                                      )}
                                       <div className="space-y-1">
                                         {(o.items || []).map((it, iIdx) => (
                                           <div key={iIdx} className="flex items-start gap-1.5 text-[11px] text-slate-800">
@@ -1095,6 +1105,13 @@ export function FulfillmentReportView({
                                 </div>
 
                                 <div className="pt-2 border-t border-slate-100 space-y-1">
+                                  {getFulfillmentOrderParcelStats(o.items).isMultiProductParcel && (
+                                    <div className="mb-1">
+                                      <span className="inline-block text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-pink-50 text-[#c41a72] border border-pink-200">
+                                        {getFulfillmentOrderParcelStats(o.items).totalPiecesCount} buc. · Același colet
+                                      </span>
+                                    </div>
+                                  )}
                                   {(o.items || []).map((it, iIdx) => (
                                     <div key={iIdx} className="flex items-start gap-1.5 text-[11px] text-slate-800">
                                       <span className="px-1.5 py-0.2 rounded bg-slate-900 text-white font-black text-[10px] shrink-0">

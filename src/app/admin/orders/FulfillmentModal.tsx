@@ -37,7 +37,9 @@ import {
   FulfillmentDispatchLog,
   FulfillmentOrderSummary,
   formatRomaniaDateTime,
-  getFulfillmentScheduleInfo
+  getFulfillmentScheduleInfo,
+  getFulfillmentOrderParcelStats,
+  buildSameRecipientOrderMap,
 } from '@/types/fulfillment';
 import { FulfillmentReportView } from '@/components/admin/FulfillmentReportView';
 
@@ -348,6 +350,7 @@ export function FulfillmentModal({
 
   const roOrders = previewOrders.filter(o => isRo(o.country));
   const intlOrders = previewOrders.filter(o => !isRo(o.country));
+  const sameRecipientMap = buildSameRecipientOrderMap(previewOrders);
 
   // Compute picking summary
   const pickingMap = new Map<string, { name: string; variant?: string; quantity: number; image?: string; sku?: string }>();
@@ -1113,147 +1116,177 @@ export function FulfillmentModal({
                         </div>
                       </div>
 
-                      {/* ORDERS SPLIT BY COUNTRY */}
+                      {/* ORDERS SPLIT BY COUNTRY (1 CARD = 1 PARCEL) */}
                       <div className="space-y-4">
-                        {/* Romania Group */}
-                        {roOrders.length > 0 && (
-                          <div className="space-y-2.5">
-                            <div className="flex items-center justify-between bg-slate-100 px-3 py-1.5 rounded-lg text-xs font-black text-slate-800">
-                              <span className="flex items-center gap-1.5">
-                                <span className="px-1.5 py-0.2 rounded bg-slate-900 text-white text-[10px]">RO</span>
-                                <span>România (Comenzi Naționale - Sameday)</span>
-                              </span>
-                              <span className="text-[10px] bg-white px-2 py-0.5 rounded border border-slate-200">
-                                {roOrders.length} comenzi
-                              </span>
-                            </div>
-
-                            {roOrders.map((order, idx) => (
-                              <div key={order.id || idx} className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-2xs">
-                                <div className="bg-slate-50 p-2.5 px-3 flex items-center justify-between text-xs border-b border-slate-100">
-                                  <span className="font-black text-slate-900 flex items-center gap-1.5">
-                                    <span className="px-1.5 py-0.5 rounded bg-slate-900 text-[10px] text-white">#{idx + 1}</span>
-                                    {order.id}
-                                  </span>
-                                  {order.paymentMethod === 'cod' ? (
-                                    <span className="text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded">
-                                      RAMBURS: {order.total}
-                                    </span>
-                                  ) : (
-                                    <span className="text-[10px] font-black bg-emerald-100 text-emerald-900 border border-emerald-300 px-2 py-0.5 rounded">
-                                      ACHITAT CARD
-                                    </span>
-                                  )}
-                                </div>
-
-                                <div className="p-3 bg-slate-50/50 border-b border-slate-100 text-xs grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                  <div>
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Destinatar:</span>
-                                    <strong className="text-slate-800">{order.customer}</strong>
-                                    <span className="text-slate-600 block text-[11px]">{order.customerPhone}</span>
-                                  </div>
-                                  <div>
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Adresă Livrare:</span>
-                                    <span className="text-slate-700 text-[11px] block">{order.address}, {order.city}</span>
-                                  </div>
-                                </div>
-
-                                <div className="p-3 space-y-1.5 text-xs">
-                                  {order.items.map((item, iIdx) => (
-                                    <div key={iIdx} className="flex items-center justify-between py-1 border-b border-slate-100 last:border-0">
-                                      <div className="flex items-center gap-2">
-                                        <span className="px-1.5 py-0.5 rounded bg-slate-900 text-white font-black text-[11px]">
-                                          {item.quantity}x
-                                        </span>
-                                        {item.image && (
-                                          <img
-                                            src={item.image}
-                                            alt={item.name}
-                                            className="w-7 h-7 rounded object-contain bg-slate-50 border border-slate-200"
-                                          />
-                                        )}
-                                        <span className="font-bold text-slate-800">{item.name}</span>
-                                        {item.variant && (
-                                          <span className="text-[10px] font-bold text-[#e32f8c] bg-[#e32f8c]/10 px-1.5 py-0.5 rounded">
-                                            {item.variant}
-                                          </span>
-                                        )}
-                                      </div>
-                                      {item.sku && <span className="text-[10px] font-mono text-slate-400">{item.sku}</span>}
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            ))}
+                        <div className="bg-pink-50 border border-pink-200 rounded-xl p-3 text-xs">
+                          <div className="font-black text-pink-900 uppercase tracking-wide text-[11px]">
+                            2. Listă Livrări per Destinatar (1 Card = 1 Singur Colet)
                           </div>
-                        )}
+                          <p className="text-[11px] text-pink-900/80 mt-0.5">
+                            Toate produsele din interiorul aceluiași card aparțin aceleiași comenzi și se pun împreună într-un singur colet.
+                          </p>
+                        </div>
 
-                        {/* International Group */}
-                        {intlOrders.length > 0 && (
-                          <div className="space-y-2.5">
-                            <div className="flex items-center justify-between bg-slate-100 px-3 py-1.5 rounded-lg text-xs font-black text-slate-800">
-                              <span className="flex items-center gap-1.5">
-                                <span className="px-1.5 py-0.2 rounded bg-indigo-700 text-white text-[10px]">INT</span>
-                                <span>Comenzi Internaționale (Packeta / Cross-Border)</span>
-                              </span>
-                              <span className="text-[10px] bg-white px-2 py-0.5 rounded border border-slate-200">
-                                {intlOrders.length} comenzi
-                              </span>
-                            </div>
-
-                            {intlOrders.map((order, idx) => (
-                              <div key={order.id || idx} className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-2xs">
-                                <div className="bg-slate-50 p-2.5 px-3 flex items-center justify-between text-xs border-b border-slate-100">
-                                  <span className="font-black text-slate-900 flex items-center gap-1.5">
-                                    <span className="px-1.5 py-0.5 rounded bg-slate-900 text-[10px] text-white">#{idx + 1}</span>
-                                    {order.id}
+                        {[
+                          {
+                            key: 'ro',
+                            badge: 'RO',
+                            badgeClass: 'bg-slate-900',
+                            title: 'România (Comenzi Naționale - Sameday)',
+                            addrLabel: 'Adresă Livrare',
+                            ordersList: roOrders,
+                          },
+                          {
+                            key: 'intl',
+                            badge: 'INT',
+                            badgeClass: 'bg-indigo-700',
+                            title: 'Comenzi Internaționale (Packeta / Cross-Border)',
+                            addrLabel: 'Adresă Internațională',
+                            ordersList: intlOrders,
+                          },
+                        ]
+                          .filter((g) => g.ordersList.length > 0)
+                          .map((grp) => (
+                            <div key={grp.key} className="space-y-2.5">
+                              <div className="flex items-center justify-between bg-slate-100 px-3 py-1.5 rounded-lg text-xs font-black text-slate-800">
+                                <span className="flex items-center gap-1.5">
+                                  <span className={`px-1.5 py-0.2 rounded ${grp.badgeClass} text-white text-[10px]`}>
+                                    {grp.badge}
                                   </span>
-                                  <span className="text-[10px] font-black bg-emerald-100 text-emerald-900 border border-emerald-300 px-2 py-0.5 rounded">
-                                    ACHITAT CARD ({order.total})
-                                  </span>
-                                </div>
-
-                                <div className="p-3 bg-slate-50/50 border-b border-slate-100 text-xs grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                  <div>
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Destinatar:</span>
-                                    <strong className="text-slate-800">{order.customer}</strong>
-                                    <span className="text-slate-600 block text-[11px]">{order.customerPhone}</span>
-                                  </div>
-                                  <div>
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Adresă Internațională:</span>
-                                    <span className="text-slate-700 text-[11px] block">{order.address}, {order.city} • <strong>{order.country}</strong></span>
-                                  </div>
-                                </div>
-
-                                <div className="p-3 space-y-1.5 text-xs">
-                                  {order.items.map((item, iIdx) => (
-                                    <div key={iIdx} className="flex items-center justify-between py-1 border-b border-slate-100 last:border-0">
-                                      <div className="flex items-center gap-2">
-                                        <span className="px-1.5 py-0.5 rounded bg-slate-900 text-white font-black text-[11px]">
-                                          {item.quantity}x
-                                        </span>
-                                        {item.image && (
-                                          <img
-                                            src={item.image}
-                                            alt={item.name}
-                                            className="w-7 h-7 rounded object-contain bg-slate-50 border border-slate-200"
-                                          />
-                                        )}
-                                        <span className="font-bold text-slate-800">{item.name}</span>
-                                        {item.variant && (
-                                          <span className="text-[10px] font-bold text-[#e32f8c] bg-[#e32f8c]/10 px-1.5 py-0.5 rounded">
-                                            {item.variant}
-                                          </span>
-                                        )}
-                                      </div>
-                                      {item.sku && <span className="text-[10px] font-mono text-slate-400">{item.sku}</span>}
-                                    </div>
-                                  ))}
-                                </div>
+                                  <span>{grp.title}</span>
+                                </span>
+                                <span className="text-[10px] bg-white px-2 py-0.5 rounded border border-slate-200">
+                                  {grp.ordersList.length} {grp.ordersList.length === 1 ? 'livrare' : 'livrări'}
+                                </span>
                               </div>
-                            ))}
-                          </div>
-                        )}
+
+                              {grp.ordersList.map((order, idx) => {
+                                const parcelStats = getFulfillmentOrderParcelStats(order.items || []);
+                                const siblingOrders = sameRecipientMap.get(order.id) || [];
+
+                                return (
+                                  <div
+                                    key={order.id || idx}
+                                    className={`rounded-xl overflow-hidden bg-white shadow-2xs ${
+                                      parcelStats.isMultiProductParcel
+                                        ? 'border-2 border-pink-300'
+                                        : 'border border-slate-200'
+                                    }`}
+                                  >
+                                    <div
+                                      className={`p-2.5 px-3 flex flex-wrap items-center justify-between gap-2 text-xs border-b border-slate-100 ${
+                                        parcelStats.isMultiProductParcel ? 'bg-pink-50/70' : 'bg-slate-50'
+                                      }`}
+                                    >
+                                      <span className="font-black text-slate-900 flex flex-wrap items-center gap-1.5">
+                                        <span className="px-1.5 py-0.5 rounded bg-slate-900 text-[10px] text-white">
+                                          COLET #{idx + 1}
+                                        </span>
+                                        <span>{order.id}</span>
+                                        <span
+                                          className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase ${
+                                            parcelStats.isMultiProductParcel
+                                              ? 'bg-[#e32f8c] text-white'
+                                              : 'bg-slate-200 text-slate-700'
+                                          }`}
+                                        >
+                                          {parcelStats.isMultiProductParcel
+                                            ? `${parcelStats.distinctItemsCount} ${parcelStats.distinctItemsCount === 1 ? 'produs' : 'produse'} · ${parcelStats.totalPiecesCount} buc. (1 SINGUR COLET)`
+                                            : '1 buc. (1 colet)'}
+                                        </span>
+                                      </span>
+                                      {order.paymentMethod === 'cod' ? (
+                                        <span className="text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded">
+                                          RAMBURS: {order.total}
+                                        </span>
+                                      ) : (
+                                        <span className="text-[10px] font-black bg-emerald-100 text-emerald-900 border border-emerald-300 px-2 py-0.5 rounded">
+                                          ACHITAT CARD ({order.total})
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    {siblingOrders.length > 0 && (
+                                      <div className="bg-amber-50 border-b border-amber-200 px-3 py-1.5 text-[11px] font-bold text-amber-900">
+                                        Atenție: același destinatar ({order.customer}) mai apare și în comanda {siblingOrders.join(', ')} din acest lot.
+                                      </div>
+                                    )}
+
+                                    <div className="p-3 bg-slate-50/50 border-b border-slate-100 text-xs grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                      <div>
+                                        <span className="text-[10px] font-bold text-slate-400 uppercase block">
+                                          Destinatar (Livrare Unică):
+                                        </span>
+                                        <strong className="text-slate-800">{order.customer}</strong>
+                                        <span className="text-slate-600 block text-[11px]">{order.customerPhone}</span>
+                                      </div>
+                                      <div>
+                                        <span className="text-[10px] font-bold text-slate-400 uppercase block">
+                                          {grp.addrLabel}:
+                                        </span>
+                                        <span className="text-slate-700 text-[11px] block">
+                                          {order.address}, {order.city}
+                                          {grp.key === 'intl' ? ` • ${order.country}` : ''}
+                                        </span>
+                                      </div>
+                                    </div>
+
+                                    <div
+                                      className={`px-3 py-1.5 border-b border-slate-200 text-[11px] font-extrabold flex items-center justify-between gap-2 ${
+                                        parcelStats.isMultiProductParcel
+                                          ? 'bg-indigo-50 text-indigo-950'
+                                          : 'bg-slate-50 text-slate-700'
+                                      }`}
+                                    >
+                                      <span>
+                                        {parcelStats.isMultiProductParcel
+                                          ? `ACEEAȘI LIVRARE: Puneți TOATE cele ${parcelStats.distinctItemsCount} articole (${parcelStats.totalPiecesCount} buc.) într-un SINGUR colet`
+                                          : `Conținut colet (${parcelStats.totalPiecesCount} buc.)`}
+                                      </span>
+                                      <span className="text-[10px] font-mono text-slate-500 shrink-0">{order.id}</span>
+                                    </div>
+
+                                    <div className="p-3 space-y-1.5 text-xs">
+                                      {order.items.map((item, iIdx) => (
+                                        <div
+                                          key={iIdx}
+                                          className="flex items-center justify-between py-1 border-b border-slate-100 last:border-0"
+                                        >
+                                          <div className="flex items-center gap-2">
+                                            <span className="text-[11px] font-black text-slate-400 w-4">{iIdx + 1}.</span>
+                                            <span className="px-1.5 py-0.5 rounded bg-slate-900 text-white font-black text-[11px]">
+                                              {item.quantity}x
+                                            </span>
+                                            {item.image && (
+                                              <img
+                                                src={item.image}
+                                                alt={item.name}
+                                                className="w-7 h-7 rounded object-contain bg-slate-50 border border-slate-200"
+                                              />
+                                            )}
+                                            <span className="font-bold text-slate-800">{item.name}</span>
+                                            {item.variant && (
+                                              <span className="text-[10px] font-bold text-[#e32f8c] bg-[#e32f8c]/10 px-1.5 py-0.5 rounded">
+                                                {item.variant}
+                                              </span>
+                                            )}
+                                          </div>
+                                          {item.sku && <span className="text-[10px] font-mono text-slate-400">{item.sku}</span>}
+                                        </div>
+                                      ))}
+                                    </div>
+
+                                    <div className="bg-slate-50 px-3 py-1.5 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-600 font-bold">
+                                      <span>
+                                        Total Colet #{idx + 1}: {parcelStats.totalPiecesCount} buc. · {order.customer}
+                                      </span>
+                                      <span className="text-slate-900 font-black">1 Livrare / 1 AWB</span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ))}
                       </div>
 
                       {/* Footer notice */}

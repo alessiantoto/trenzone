@@ -299,3 +299,93 @@ export function getFulfillmentScheduleInfo(options?: {
     lastDispatchedRo,
   };
 }
+
+/**
+ * Computes parcel-level item/piece counts and single-line summaries for an order.
+ */
+export function getFulfillmentOrderParcelStats(
+  items: Array<{ name?: string; variant?: string; quantity?: number; sku?: string }> = []
+): {
+  distinctItemsCount: number;
+  totalPiecesCount: number;
+  isMultiProductParcel: boolean;
+  formattedParcelSummary: string;
+  formattedSkuList: string;
+} {
+  const safeItems = Array.isArray(items) ? items : [];
+  const distinctItemsCount = safeItems.length;
+  const totalPiecesCount = safeItems.reduce((sum, it) => sum + (Number(it?.quantity) || 1), 0);
+  const isMultiProductParcel = distinctItemsCount > 1 || totalPiecesCount > 1;
+
+  const formattedParcelSummary = safeItems
+    .map((it, idx) => {
+      const qty = Number(it?.quantity) || 1;
+      const variantPart = it?.variant ? ` (${it.variant})` : '';
+      return `${idx + 1}) ${qty}x ${it?.name || 'Produs'}${variantPart}`;
+    })
+    .join(' | ');
+
+  const formattedSkuList = safeItems
+    .map((it) => (it?.sku ? `${Number(it?.quantity) || 1}x ${String(it.sku).trim()}` : ''))
+    .filter(Boolean)
+    .join(' | ');
+
+  return {
+    distinctItemsCount,
+    totalPiecesCount,
+    isMultiProductParcel,
+    formattedParcelSummary,
+    formattedSkuList,
+  };
+}
+
+/**
+ * Maps each order ID to sibling order IDs belonging to the same recipient in the same batch.
+ */
+export function buildSameRecipientOrderMap(
+  orders: Array<{
+    id: string;
+    customer?: string;
+    customerPhone?: string;
+    customerEmail?: string;
+  }> = []
+): Map<string, string[]> {
+  const bucketByContact = new Map<string, string[]>();
+
+  for (const o of orders) {
+    const phoneDigits = String(o.customerPhone || '').replace(/\D/g, '');
+    const emailNorm = String(o.customerEmail || '').trim().toLowerCase();
+    const keys: string[] = [];
+
+    if (phoneDigits.length >= 8) {
+      keys.push(`tel:${phoneDigits.slice(-9)}`);
+    }
+    if (emailNorm && emailNorm !== 'n/a' && emailNorm.includes('@')) {
+      keys.push(`email:${emailNorm}`);
+    }
+
+    for (const k of keys) {
+      const list = bucketByContact.get(k) || [];
+      if (!list.includes(o.id)) {
+        list.push(o.id);
+      }
+      bucketByContact.set(k, list);
+    }
+  }
+
+  const siblingMap = new Map<string, string[]>();
+  for (const [, orderIds] of bucketByContact.entries()) {
+    if (orderIds.length <= 1) continue;
+    for (const id of orderIds) {
+      const existing = siblingMap.get(id) || [];
+      for (const otherId of orderIds) {
+        if (otherId !== id && !existing.includes(otherId)) {
+          existing.push(otherId);
+        }
+      }
+      siblingMap.set(id, existing);
+    }
+  }
+
+  return siblingMap;
+}

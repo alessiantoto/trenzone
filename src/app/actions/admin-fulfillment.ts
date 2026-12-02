@@ -12,6 +12,8 @@ import {
   FulfillmentOrderSnapshot,
   BlockedFulfillmentItem,
   BlockedFulfillmentOrder,
+  getFulfillmentOrderParcelStats,
+  buildSameRecipientOrderMap,
 } from '@/types/fulfillment';
 import { sendFulfillmentDispatchEmail, buildFulfillmentDispatchSubject } from '@/lib/resend-service';
 import { getSingleFlavorImage } from '@/lib/product-images';
@@ -1471,7 +1473,8 @@ export async function getFulfillmentPendingCount(): Promise<{
 }
 
 /**
- * Generate standardized CSV content for warehouse fulfillment systems (Excel compatible with UTF-8 BOM)
+ * Generate standardized CSV content for warehouse fulfillment systems (Excel compatible with UTF-8 BOM).
+ * Strictly 1 row = 1 delivery/parcel per order so multi-product orders are never split into separate shipments.
  */
 export async function generateFulfillmentCsv(orders: FulfillmentOrderSummary[]): Promise<string> {
   const isAuthorized = await isAdminOrCronAuthorized();
@@ -1488,6 +1491,11 @@ export async function generateFulfillmentCsv(orders: FulfillmentOrderSummary[]):
 
   const headers = [
     'Nr_Comanda',
+    'Tip_Colet',
+    'Nr_Articole_In_Colet',
+    'Total_Bucati_In_Colet',
+    'Produse_In_Acelasi_Colet',
+    'SKU_URI_In_Colet',
     'Data',
     'Tara',
     'Destinatar',
@@ -1501,15 +1509,13 @@ export async function generateFulfillmentCsv(orders: FulfillmentOrderSummary[]):
     'Total',
     'Moneda',
     'Ramburs_De_Incasat',
-    'Produs',
-    'Varianta_Culoare',
-    'Cantitate',
-    'SKU',
     'Prioritate',
     'Ambalaj_Cadou',
-    'Mesaj_Cadou'
+    'Mesaj_Cadou',
+    'Instructiuni_Colet'
   ];
 
+  const siblingMap = buildSameRecipientOrderMap(orders);
   const rows: string[] = [];
   rows.push(headers.join(','));
 
@@ -1518,33 +1524,51 @@ export async function generateFulfillmentCsv(orders: FulfillmentOrderSummary[]):
     const codAmount = isCod ? o.total : '0';
     const isPriority = o.priorityProcessing ? 'DA' : 'NU';
     const isGift = o.giftPackaging ? 'DA' : 'NU';
+    const stats = getFulfillmentOrderParcelStats(o.items || []);
+    const siblings = siblingMap.get(o.id) || [];
 
-    for (const item of (o.items || [])) {
-      const row = [
-        escapeCell(o.id),
-        escapeCell(o.date),
-        escapeCell(o.country || 'RO'),
-        escapeCell(o.customer),
-        escapeCell(o.customerPhone),
-        escapeCell(o.customerEmail),
-        escapeCell(o.address),
-        escapeCell(o.city),
-        escapeCell(o.zip),
-        escapeCell(o.shippingType === 'pudo' ? 'Locker / Punct Fix' : 'Livrare la Domiciliu'),
-        escapeCell(isCod ? 'Ramburs (La Livrare)' : 'Card Stripe (Achitat)'),
-        escapeCell(o.total),
-        escapeCell(o.currency),
-        escapeCell(codAmount),
-        escapeCell(item.name),
-        escapeCell(item.variant || 'Standard'),
-        escapeCell(item.quantity),
-        escapeCell(item.sku || ''),
-        escapeCell(isPriority),
-        escapeCell(isGift),
-        escapeCell(o.giftMessage || '')
-      ];
-      rows.push(row.join(','));
+    const parcelTypeLabel = stats.isMultiProductParcel
+      ? `COLET MULTI-PRODUS (${stats.distinctItemsCount} articole / ${stats.totalPiecesCount} buc. in acelasi colet)`
+      : 'Colet simplu (1 buc.)';
+
+    const instructionParts: string[] = [];
+    if (stats.isMultiProductParcel) {
+      instructionParts.push(
+        `ACEEASI LIVRARE: Impachetati toate cele ${stats.distinctItemsCount} articole (${stats.totalPiecesCount} buc.) impreuna intr-un SINGUR colet pentru ${o.customer}.`
+      );
     }
+    if (siblings.length > 0) {
+      instructionParts.push(
+        `ATENTIE: Acelasi destinatar are si comanda ${siblings.join(', ')} in acest lot.`
+      );
+    }
+
+    const row = [
+      escapeCell(o.id),
+      escapeCell(parcelTypeLabel),
+      escapeCell(stats.distinctItemsCount),
+      escapeCell(stats.totalPiecesCount),
+      escapeCell(stats.formattedParcelSummary || 'Produs'),
+      escapeCell(stats.formattedSkuList),
+      escapeCell(o.date),
+      escapeCell(o.country || 'RO'),
+      escapeCell(o.customer),
+      escapeCell(o.customerPhone),
+      escapeCell(o.customerEmail),
+      escapeCell(o.address),
+      escapeCell(o.city),
+      escapeCell(o.zip),
+      escapeCell(o.shippingType === 'pudo' ? 'Locker / Punct Fix' : 'Livrare la Domiciliu'),
+      escapeCell(isCod ? 'Ramburs (La Livrare)' : 'Card Stripe (Achitat)'),
+      escapeCell(o.total),
+      escapeCell(o.currency),
+      escapeCell(codAmount),
+      escapeCell(isPriority),
+      escapeCell(isGift),
+      escapeCell(o.giftMessage || ''),
+      escapeCell(instructionParts.join(' '))
+    ];
+    rows.push(row.join(','));
   }
 
   return '\uFEFF' + rows.join('\r\n');

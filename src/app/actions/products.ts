@@ -632,7 +632,7 @@ const getCachedProducts = unstable_cache(
       return sortProductsCanonical(FALLBACK_TRENZONE_PRODUCTS);
     }
   },
-  ['public-products-list-v24'],
+  ['public-products-list-v25'],
   {
     revalidate: 2592000, // 30 days cache — purged on admin edit or manual cache clear
     tags: ['products']
@@ -686,7 +686,7 @@ const getCachedProductBySlug = unstable_cache(
       return fallback ? sortProductsCanonical([fallback])[0] : null;
     }
   },
-  ['product-by-slug-v22'],
+  ['product-by-slug-v23'],
   {
     revalidate: 2592000, // 30 days cache — purged on admin edit or manual cache clear
     tags: ['products']

@@ -1,9 +1,9 @@
 ﻿"use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Product } from "@/lib/api";
 import { ProductCard } from "@/components/product/ProductCard";
-import { Dumbbell, Zap, ShieldCheck, ArrowUpDown, ChevronDown } from "lucide-react";
+import { Dumbbell, Zap, ShieldCheck, ArrowUpDown, ChevronDown, Check } from "lucide-react";
 import { useLocale } from "next-intl";
 
 interface ShopProductGridProps {
@@ -23,6 +23,24 @@ export function ShopProductGrid({ products, dark = true }: ShopProductGridProps)
   const locale = useLocale();
   const isRo = locale === "ro";
   const [sort, setSort] = useState<SortKey>("default");
+  const [open, setOpen] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent | TouchEvent) => {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("touchstart", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("touchstart", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   const filteredProducts = useMemo(() => {
     if (sort === "default") return products;
@@ -31,38 +49,64 @@ export function ShopProductGrid({ products, dark = true }: ShopProductGridProps)
     return arr;
   }, [products, sort]);
 
-  const options: Array<{ id: SortKey; label: string }> = [
-    { id: "default", label: isRo ? "Recomandate" : "Featured" },
-    { id: "price_asc", label: isRo ? "Preț: crescător" : "Price: low to high" },
-    { id: "price_desc", label: isRo ? "Preț: descrescător" : "Price: high to low" },
+  const options: Array<{ id: SortKey; label: string; short: string }> = [
+    { id: "default", label: isRo ? "Recomandate" : "Featured", short: isRo ? "Recomandate" : "Featured" },
+    { id: "price_asc", label: isRo ? "Preț: crescător" : "Price: low to high", short: isRo ? "Preț ↑" : "Price ↑" },
+    { id: "price_desc", label: isRo ? "Preț: descrescător" : "Price: high to low", short: isRo ? "Preț ↓" : "Price ↓" },
   ];
+
+  const current = options.find((o) => o.id === sort)!;
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8 md:gap-10">
       {products.length > 1 && (
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-            {products.length} {isRo ? "produse" : "products"}
+        <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/5">
+          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.15em] text-zinc-500">
+            <span className="text-white">{products.length}</span> {isRo ? "produse" : "products"}
           </span>
-          <label className="relative inline-flex items-center">
-            <ArrowUpDown className="absolute left-3 w-3.5 h-3.5 text-[#e32f8c] pointer-events-none" />
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortKey)}
-              aria-label={isRo ? "Sortează produsele" : "Sort products"}
-              className="appearance-none cursor-pointer bg-zinc-900/80 text-white text-[11px] sm:text-xs font-black uppercase tracking-wider border border-white/10 hover:border-white/30 rounded-full pl-9 pr-9 py-2.5 outline-none focus:border-[#e32f8c] transition-colors"
+          <div ref={boxRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              aria-haspopup="listbox"
+              aria-expanded={open}
+              className={`group flex items-center gap-2 rounded-full border px-4 py-2.5 text-[11px] sm:text-xs font-black uppercase tracking-wider text-white bg-zinc-900/80 backdrop-blur transition-all duration-200 active:scale-[0.98] cursor-pointer ${
+                open ? "border-[#e32f8c] shadow-[0_0_20px_rgba(227,47,140,0.3)]" : "border-white/10 hover:border-white/30"
+              }`}
             >
-              {options.map((o) => (
-                <option key={o.id} value={o.id} className="bg-zinc-900 normal-case">
-                  {o.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="absolute right-3 w-3.5 h-3.5 text-zinc-400 pointer-events-none" />
-          </label>
+              <ArrowUpDown className="w-3.5 h-3.5 text-[#e32f8c]" />
+              <span className="text-zinc-400 font-bold normal-case tracking-normal hidden sm:inline">{isRo ? "Sortează:" : "Sort:"}</span>
+              <span>{current.short}</span>
+              <ChevronDown className={`w-3.5 h-3.5 text-zinc-400 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+            </button>
+            <div
+              role="listbox"
+              className={`absolute right-0 top-full mt-2 z-30 min-w-[220px] origin-top-right rounded-2xl border border-white/10 bg-zinc-950/95 backdrop-blur-xl p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.6)] transition-all duration-200 ease-out ${
+                open ? "opacity-100 scale-100 translate-y-0 pointer-events-auto" : "opacity-0 scale-95 -translate-y-1 pointer-events-none"
+              }`}
+            >
+              {options.map((o) => {
+                const active = o.id === sort;
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    role="option"
+                    aria-selected={active}
+                    onClick={() => { setSort(o.id); setOpen(false); }}
+                    className={`flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                      active ? "bg-[#e32f8c]/15 text-[#e32f8c]" : "text-zinc-300 hover:bg-white/5 hover:text-white"
+                    }`}
+                  >
+                    {o.label}
+                    {active && <Check className="w-3.5 h-3.5" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       )}
-
       {filteredProducts.length > 0 && (
         <div
           className={`grid grid-cols-2 ${
@@ -112,3 +156,4 @@ export function ShopProductGrid({ products, dark = true }: ShopProductGridProps)
     </div>
   );
 }
+

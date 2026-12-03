@@ -245,30 +245,27 @@ export function TrenZoneAssistant() {
   return (
     <>
       <AnimatePresence>
-        {showTrigger && pastHero && !footerVisible && !isOpen && !isHidden && (
+        {showTrigger && !isOpen && !isHidden && (
           <motion.button
             key="chat-trigger"
-            initial={{ opacity: 0, scale: 0.6, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.6, y: 16 }}
-            transition={{ type: "spring", stiffness: 280, damping: 22, mass: 0.8 }}
+            type="button"
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 24 }}
+            transition={{ type: "spring", stiffness: 320, damping: 26, mass: 0.8 }}
             style={{ willChange: "transform, opacity" }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-6 sm:bottom-10 right-4 sm:right-6 z-40 group flex items-center justify-center"
+            className="fixed right-0 top-[56%] -translate-y-1/2 z-40 group flex flex-col items-center gap-1.5 px-1.5 sm:px-2 py-3 sm:py-3.5 rounded-l-xl bg-zinc-950/90 hover:bg-[#e32f8c] backdrop-blur-md border border-r-0 border-[#e32f8c]/45 hover:border-[#e32f8c] shadow-[0_8px_28px_rgba(0,0,0,0.65)] transition-colors duration-200 cursor-pointer select-none"
             aria-label={isRo ? "Deschide Întrebările Frecvente" : "Open FAQs"}
           >
-            {/* Efectul de pulsație subtilă (sonar) - CSS nativ pentru 0 lag */}
-            <div className="absolute w-10 h-10 rounded-full bg-[#e32f8c] opacity-30 animate-ping [animation-duration:3s] group-hover:opacity-0 transition-opacity" />
-            
-            {/* Butonul principal */}
-            <div className="relative w-14 h-14 bg-[#e32f8c] rounded-full flex items-center justify-center shadow-[0_10px_40px_rgba(227, 47, 140,0.5)] border border-white/20 group-hover:scale-110 transition-all duration-300">
-              <MessageSquare className="w-6 h-6 text-black" />
-            </div>
-            
-            {/* Tooltip */}
-            <div className="absolute -top-12 right-0 bg-black/90 backdrop-blur-md text-[10px] text-[#e32f8c] font-black uppercase tracking-widest px-3 py-2 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity border border-[#e32f8c]/30 pointer-events-none whitespace-nowrap shadow-xl">
-              {isRo ? "ÎNTREBĂRI FRECVENTE" : "QUESTIONS?"}
-            </div>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#e32f8c] group-hover:bg-black transition-colors" />
+            <MessageSquare className="w-3.5 h-3.5 text-[#e32f8c] group-hover:text-black transition-colors shrink-0" />
+            <span
+              className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-[0.18em] text-white group-hover:text-black transition-colors leading-none"
+              style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+            >
+              {isRo ? "Întrebări" : "Questions"}
+            </span>
           </motion.button>
         )}
       </AnimatePresence>

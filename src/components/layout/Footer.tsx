@@ -285,8 +285,6 @@ export function Footer() {
                     <span className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold">{locale === 'ro' ? 'Telefon & WhatsApp' : 'Phone & WhatsApp'}</span>
                     <div className="flex flex-wrap items-center gap-2.5">
                       <a href="tel:+40721969380" className="hover:text-primary transition-colors">{locale === 'en' ? '+40 721 969 380' : '(0721) 969 380'}</a>
-                      <span className="text-zinc-600">·</span>
-                      <a href="https://wa.me/40721969380" target="_blank" rel="noopener noreferrer" className="text-xs font-bold uppercase tracking-wider text-zinc-300 hover:text-primary transition-colors">WhatsApp</a>
                     </div>
                   </li>
                   <li className="flex flex-col gap-1">

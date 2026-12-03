@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useMemo, useRef, useEffect } from "react";
 import { Product } from "@/lib/api";
@@ -123,7 +123,7 @@ export function ShopProductGrid({ products, dark = true }: ShopProductGridProps)
         </div>
       )}
 
-      {/* â•â•â• 3 TRUST / QUALITY GUARANTEES â•â•â• */}
+      {/* 3 TRUST / QUALITY GUARANTEES */}
       <div className="w-full max-w-4xl mx-auto grid grid-cols-3 gap-2 sm:gap-4 text-center">
         <div className="flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl bg-zinc-900/60 border border-white/5 hover:border-[#e32f8c]/30 transition-colors">
           <Dumbbell className="w-4 h-4 text-[#e32f8c] mb-1.5" />
@@ -140,16 +140,16 @@ export function ShopProductGrid({ products, dark = true }: ShopProductGridProps)
             {isRo ? 'TESTAT PE 200KG+' : 'TESTED AT 200KG+'}
           </span>
           <span className="text-[9px] sm:text-[11px] text-zinc-400 font-medium mt-0.5 leading-snug">
-            {isRo ? 'Suport real la greutÄƒÈ›i mari' : 'Proven on serious lifts'}
+            {isRo ? 'Suport real la greutăți mari' : 'Proven on serious lifts'}
           </span>
         </div>
         <div className="flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl bg-zinc-900/60 border border-white/5 hover:border-[#e32f8c]/30 transition-colors">
           <ShieldCheck className="w-4 h-4 text-[#e32f8c] mb-1.5" />
           <span className="text-[10px] sm:text-xs font-black uppercase text-white tracking-tight leading-snug">
-            {isRo ? 'CALITATE VERIFICATÄ‚' : 'QUALITY GUARANTEED'}
+            {isRo ? 'CALITATE VERIFICATĂ' : 'QUALITY GUARANTEED'}
           </span>
           <span className="text-[9px] sm:text-[11px] text-zinc-400 font-medium mt-0.5 leading-snug">
-            {isRo ? 'CusÄƒturi ranforsate Â· Retur 30 zile' : 'Reinforced build Â· 30d return'}
+            {isRo ? 'Cusături ranforsate · Retur 30 zile' : 'Reinforced build · 30d return'}
           </span>
         </div>
       </div>

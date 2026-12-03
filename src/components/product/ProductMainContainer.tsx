@@ -102,25 +102,21 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
   });
   const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
-  const [isIngredientsOpen, setIsIngredientsOpen] = useState(false);
   const [openDetailKey, setOpenDetailKey] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isSizeGuideOpen && !isIngredientsOpen) return;
+    if (!isSizeGuideOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsSizeGuideOpen(false);
-        setIsIngredientsOpen(false);
-      }
+      if (e.key === 'Escape') setIsSizeGuideOpen(false);
     };
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKey);
     };
-  }, [isSizeGuideOpen, isIngredientsOpen]);
+  }, [isSizeGuideOpen]);
   const touchStartXRef = useRef<number | null>(null);
 
   const allGalleryImages = Array.from(
@@ -537,34 +533,14 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
                 </div>
               </div>
 
-            {/* Reviews + Optional Ingredients/Formula Table Trigger */}
-              <div className="flex items-center justify-between gap-3 flex-wrap mt-1">
+              {/* Reviews */}
+              <div className="flex items-center gap-2 mt-1">
                 <a href="#reviews-section" className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer">
                   <StarRating rating={reviewStats.average || 5.0} size="sm" />
                   <span className="text-xs font-bold text-zinc-400 hover:text-white underline decoration-zinc-600">
                     {reviewStats.count > 0 ? reviewStats.count : 48} {locale === 'ro' ? 'recenzii de la atleți' : 'athlete reviews'}
                   </span>
                 </a>
-                {(() => {
-                  const rawNutri = (product as any)?.specs_summary?.nutrition_table;
-                  const rows = Array.isArray(rawNutri?.rows) ? rawNutri.rows : [];
-                  if (!rawNutri || rawNutri.enabled === false || rows.length === 0) return null;
-                  const netWt = String(rawNutri.net_weight || '').trim();
-                  return (
-                    <button
-                      type="button"
-                      onClick={() => setIsIngredientsOpen(true)}
-                      className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#e32f8c] hover:text-white transition-all active:scale-[0.98] cursor-pointer"
-                    >
-                      <FlaskConical className="w-3.5 h-3.5" />
-                      <span>
-                        {locale === 'ro'
-                          ? `Tabel Ingrediente${netWt ? ` (${netWt})` : ''}`
-                          : `Ingredients Table${netWt ? ` (${netWt})` : ''}`}
-                      </span>
-                    </button>
-                  );
-                })()}
               </div>
             </div>
 
@@ -1018,6 +994,72 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
               );
             })()}
 
+            {/* Inline Always-Open Ingredients / Formula Table (Matches Centură / Tricou table styling) */}
+            {!isDigitalProgramItem(product) && (() => {
+              const lang = locale === 'en' ? 'en' : 'ro';
+              const nutri = (product as any)?.specs_summary?.nutrition_table;
+              const rows: any[] = Array.isArray(nutri?.rows) ? nutri.rows : [];
+              if (!nutri || nutri.enabled === false || rows.length === 0) return null;
+              const pick = (v: any) =>
+                typeof v === 'object' && v !== null ? String(v[lang] ?? v.ro ?? v.en ?? '').trim() : String(v || '').trim();
+              const title = pick(nutri.title) || (lang === 'ro' ? 'Tabel Ingrediente' : 'Ingredients Table');
+              const netWt = String(nutri.net_weight || '').trim();
+              const servings = pick(nutri.servings_per_container);
+              const servingSize = pick(nutri.serving_size);
+              const footnote = pick(nutri.footnote);
+
+              return (
+                <div className="mt-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-1.5">
+                      <FlaskConical className="w-3.5 h-3.5 text-[#e32f8c] shrink-0" />
+                      <h3 className="text-[11px] font-black uppercase tracking-wider text-zinc-200">
+                        {title}
+                      </h3>
+                    </div>
+                    {(netWt || servings) && (
+                      <span className="text-[10.5px] font-bold text-zinc-400">
+                        {[netWt, servings].filter(Boolean).join(' · ')}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="overflow-hidden rounded-xl border border-white/10 bg-zinc-950/70">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="bg-white/5 text-[10px] sm:text-[11px] font-black uppercase text-zinc-400">
+                          <th className="py-2 px-3">{lang === 'ro' ? 'Ingredient' : 'Ingredient'}</th>
+                          <th className="py-2 px-3">{lang === 'ro' ? 'Cantitate' : 'Amount'}</th>
+                          <th className="py-2 px-3">{lang === 'ro' ? 'Rol' : 'Function'}</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/10 text-[11px] sm:text-xs font-bold">
+                        {rows.map((row, idx) => (
+                          <tr key={idx}>
+                            <td className="py-2 px-3 text-white">{pick(row.name)}</td>
+                            <td className="py-2 px-3 text-[#e32f8c] font-black whitespace-nowrap">
+                              {String(row.amount || '—')}
+                            </td>
+                            <td className="py-2 px-3 text-zinc-400 font-medium">
+                              {pick(row.role) || '—'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {(servingSize || footnote) && (
+                    <p className="text-[10.5px] text-zinc-400 leading-relaxed">
+                      {[servingSize ? (lang === 'ro' ? `Doză: ${servingSize}` : `Serving: ${servingSize}`) : '', footnote]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                  )}
+                </div>
+              );
+            })()}
+
             {/* Compact Hairline Detail Accordion (closed by default to prevent mobile scroll fatigue) */}
             {!isDigitalProgramItem(product) && (() => {
               const lang = locale === 'en' ? 'en' : 'ro';
@@ -1138,103 +1180,6 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
           </div>
         </div>
       </div>
-
-      {/* Interactive Ingredients / Formula Table Modal (Matches Official Size Guide Modal) */}
-      {mounted && typeof document !== 'undefined' && createPortal(
-        <AnimatePresence>
-          {isIngredientsOpen && (() => {
-            const lang = locale === 'en' ? 'en' : 'ro';
-            const nutri = (product as any)?.specs_summary?.nutrition_table;
-            const rows: any[] = Array.isArray(nutri?.rows) ? nutri.rows : [];
-            if (!nutri || rows.length === 0) return null;
-            const pick = (v: any) =>
-              typeof v === 'object' && v !== null ? String(v[lang] ?? v.ro ?? v.en ?? '').trim() : String(v || '').trim();
-            const title = pick(nutri.title) || (lang === 'ro' ? 'Tabel Ingrediente & Compoziție' : 'Ingredients & Formula');
-            const netWt = String(nutri.net_weight || '').trim();
-            const servings = pick(nutri.servings_per_container);
-            const servingSize = pick(nutri.serving_size);
-            const footnote = pick(nutri.footnote);
-
-            return (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setIsIngredientsOpen(false)}
-                className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
-              >
-                <motion.div
-                  initial={{ scale: 0.95, opacity: 0, y: 12 }}
-                  animate={{ scale: 1, opacity: 1, y: 0 }}
-                  exit={{ scale: 0.95, opacity: 0, y: 12 }}
-                  onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-lg bg-zinc-950 border border-white/15 rounded-2xl p-5 sm:p-6 text-white shadow-2xl space-y-4"
-                >
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                    <div className="flex items-center gap-2">
-                      <FlaskConical className="w-5 h-5 text-[#e32f8c]" />
-                      <h3 className="text-base sm:text-lg font-black uppercase tracking-tight">
-                        {title}
-                      </h3>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsIngredientsOpen(false)}
-                      className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-zinc-400 hover:text-white transition-all active:scale-[0.98] cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  <div className="space-y-3 text-xs sm:text-sm">
-                    {(netWt || servings || servingSize) && (
-                      <p className="text-zinc-300 leading-relaxed text-xs">
-                        {[
-                          netWt ? (lang === 'ro' ? `Cantitate netă: ${netWt}` : `Net weight: ${netWt}`) : '',
-                          servings,
-                          servingSize ? (lang === 'ro' ? `Doză: ${servingSize}` : `Serving: ${servingSize}`) : '',
-                        ].filter(Boolean).join(' · ')}
-                      </p>
-                    )}
-
-                    <div className="overflow-x-auto max-h-[58vh] overflow-y-auto rounded-xl border border-white/10">
-                      <table className="w-full text-left border-collapse">
-                        <thead className="sticky top-0 bg-zinc-900/95 backdrop-blur-sm">
-                          <tr className="bg-white/5 text-[11px] font-black uppercase text-zinc-400">
-                            <th className="py-2.5 px-3">{lang === 'ro' ? 'Ingredient' : 'Ingredient'}</th>
-                            <th className="py-2.5 px-3">{lang === 'ro' ? 'Cantitate' : 'Amount'}</th>
-                            <th className="py-2.5 px-3">{lang === 'ro' ? 'Rol' : 'Function'}</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-white/10 text-xs font-bold">
-                          {rows.map((row, idx) => (
-                            <tr key={idx}>
-                              <td className="py-2.5 px-3 text-white">{pick(row.name)}</td>
-                              <td className="py-2.5 px-3 text-[#e32f8c] font-black whitespace-nowrap">
-                                {String(row.amount || '—')}
-                              </td>
-                              <td className="py-2.5 px-3 text-zinc-400 font-medium">
-                                {pick(row.role) || '—'}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-
-                    {footnote && (
-                      <p className="text-[11px] text-zinc-400 leading-relaxed">
-                        {footnote}
-                      </p>
-                    )}
-                  </div>
-                </motion.div>
-              </motion.div>
-            );
-          })()}
-        </AnimatePresence>,
-        document.body
-      )}
 
       {/* Interactive Size Guide Modal */}
       {mounted && typeof document !== 'undefined' && createPortal(

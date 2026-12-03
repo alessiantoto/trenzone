@@ -5,7 +5,7 @@ import { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { ChevronDown, ChevronLeft, ChevronRight, Plus, Minus, Check, ShoppingCart, Zap, ShieldCheck, Dumbbell, AlertCircle, Ruler, X, Truck, Mail, Award, Flame, Target, Clock } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Plus, Minus, Check, ShoppingCart, Zap, ShieldCheck, Dumbbell, AlertCircle, Ruler, X, Truck, Mail, Award, Flame, Target, Clock, FlaskConical } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { useLocale } from "next-intl";
 import { useCartStore } from "@/store/useCartStore";
@@ -102,20 +102,25 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
   });
   const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(null);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
+  const [isIngredientsOpen, setIsIngredientsOpen] = useState(false);
+  const [openDetailKey, setOpenDetailKey] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isSizeGuideOpen) return;
+    if (!isSizeGuideOpen && !isIngredientsOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsSizeGuideOpen(false);
+      if (e.key === 'Escape') {
+        setIsSizeGuideOpen(false);
+        setIsIngredientsOpen(false);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKey);
     };
-  }, [isSizeGuideOpen]);
+  }, [isSizeGuideOpen, isIngredientsOpen]);
   const touchStartXRef = useRef<number | null>(null);
 
   const allGalleryImages = Array.from(
@@ -532,14 +537,34 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
                 </div>
               </div>
 
-              {/* Reviews */}
-              <div className="flex items-center gap-2 mt-1">
+            {/* Reviews + Optional Ingredients/Formula Table Trigger */}
+              <div className="flex items-center justify-between gap-3 flex-wrap mt-1">
                 <a href="#reviews-section" className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer">
                   <StarRating rating={reviewStats.average || 5.0} size="sm" />
                   <span className="text-xs font-bold text-zinc-400 hover:text-white underline decoration-zinc-600">
                     {reviewStats.count > 0 ? reviewStats.count : 48} {locale === 'ro' ? 'recenzii de la atleți' : 'athlete reviews'}
                   </span>
                 </a>
+                {(() => {
+                  const rawNutri = (product as any)?.specs_summary?.nutrition_table;
+                  const rows = Array.isArray(rawNutri?.rows) ? rawNutri.rows : [];
+                  if (!rawNutri || rawNutri.enabled === false || rows.length === 0) return null;
+                  const netWt = String(rawNutri.net_weight || '').trim();
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => setIsIngredientsOpen(true)}
+                      className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[#e32f8c] hover:text-white transition-all active:scale-[0.98] cursor-pointer"
+                    >
+                      <FlaskConical className="w-3.5 h-3.5" />
+                      <span>
+                        {locale === 'ro'
+                          ? `Tabel Ingrediente${netWt ? ` (${netWt})` : ''}`
+                          : `Ingredients Table${netWt ? ` (${netWt})` : ''}`}
+                      </span>
+                    </button>
+                  );
+                })()}
               </div>
             </div>
 
@@ -993,9 +1018,223 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
               );
             })()}
 
+            {/* Compact Hairline Detail Accordion (closed by default to prevent mobile scroll fatigue) */}
+            {!isDigitalProgramItem(product) && (() => {
+              const lang = locale === 'en' ? 'en' : 'ro';
+              const resolveTxt = (val: any): string => {
+                if (!val) return '';
+                if (typeof val === 'string') {
+                  const t = val.trim();
+                  if (t.startsWith('{')) {
+                    try {
+                      return resolveTxt(JSON.parse(t));
+                    } catch {
+                      return t;
+                    }
+                  }
+                  return t;
+                }
+                if (typeof val === 'object') return String(val[lang] ?? val.ro ?? val.en ?? '').trim();
+                return '';
+              };
+              const resolveArr = (val: any): string[] => {
+                if (!val) return [];
+                let p = val;
+                if (typeof p === 'string') {
+                  try { p = JSON.parse(p); } catch { return p.trim() ? [p.trim()] : []; }
+                }
+                const list = Array.isArray(p) ? p : (typeof p === 'object' ? (p[lang] ?? p.ro ?? p.en) : []);
+                return Array.isArray(list) ? list.map((x) => String(x || '').trim()).filter(Boolean) : [];
+              };
+
+              const advList = resolveArr(product.advantages);
+              const usageList = resolveArr(product.usage_signs);
+              const specsSummary: Record<string, any> =
+                (product as any)?.specs_summary && typeof (product as any).specs_summary === 'object'
+                  ? (product as any).specs_summary
+                  : {};
+              const howToUse = resolveTxt(specsSummary.how_to_use);
+              const rawSpecs = resolveTxt(lang === 'en' ? specsSummary.en ?? specsSummary.ro : specsSummary.ro ?? specsSummary.en);
+              const specParts = rawSpecs ? rawSpecs.split('|').map((s) => s.trim()).filter(Boolean) : [];
+              const customSecs = Array.isArray(specsSummary.custom_sections)
+                ? specsSummary.custom_sections
+                    .map((sec: any, idx: number) => ({
+                      key: `custom-${idx}`,
+                      title: resolveTxt(sec?.title),
+                      text: resolveTxt(sec?.body),
+                    }))
+                    .filter((sec: any) => sec.title && sec.text)
+                : [];
+
+              const sections: Array<{ key: string; title: string; bullets?: string[]; text?: string }> = [];
+              if (advList.length > 0) {
+                sections.push({
+                  key: 'benefits',
+                  title: lang === 'ro' ? 'Cu ce te ajută' : 'Key Benefits',
+                  bullets: advList,
+                });
+              }
+              if (howToUse || usageList.length > 0) {
+                sections.push({
+                  key: 'usage',
+                  title: lang === 'ro' ? 'Mod de utilizare & recomandări' : 'How to use & recommendations',
+                  ...(howToUse ? { text: howToUse } : {}),
+                  ...(usageList.length > 0 ? { bullets: usageList } : {}),
+                });
+              }
+              if (specParts.length > 0) {
+                sections.push({
+                  key: 'specs',
+                  title: lang === 'ro' ? 'Specificații tehnice' : 'Specifications',
+                  bullets: specParts,
+                });
+              }
+              for (const cs of customSecs) {
+                sections.push({ key: cs.key, title: cs.title, text: cs.text });
+              }
+
+              if (sections.length === 0) return null;
+
+              return (
+                <div className="mt-2 border-t border-white/10 divide-y divide-white/10">
+                  {sections.map((sec) => {
+                    const isOpen = openDetailKey === sec.key;
+                    return (
+                      <div key={sec.key}>
+                        <button
+                          type="button"
+                          onClick={() => setOpenDetailKey(isOpen ? null : sec.key)}
+                          className="w-full py-3 flex items-center justify-between gap-3 text-left text-xs font-bold uppercase tracking-wider text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                        >
+                          <span>{sec.title}</span>
+                          {isOpen ? (
+                            <Minus className="w-3.5 h-3.5 text-[#e32f8c] shrink-0" />
+                          ) : (
+                            <Plus className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                          )}
+                        </button>
+                        {isOpen && (
+                          <div className="pb-3.5 space-y-2 text-xs text-zinc-300 leading-relaxed">
+                            {sec.text && <p className="whitespace-pre-line">{sec.text}</p>}
+                            {sec.bullets && sec.bullets.length > 0 && (
+                              <ul className="space-y-1.5">
+                                {sec.bullets.map((b, i) => (
+                                  <li key={i} className="flex items-start gap-2">
+                                    <span className="w-1 h-1 rounded-full bg-[#e32f8c] shrink-0 mt-1.5" />
+                                    <span>{b}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
+
           </div>
         </div>
       </div>
+
+      {/* Interactive Ingredients / Formula Table Modal (Matches Official Size Guide Modal) */}
+      {mounted && typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {isIngredientsOpen && (() => {
+            const lang = locale === 'en' ? 'en' : 'ro';
+            const nutri = (product as any)?.specs_summary?.nutrition_table;
+            const rows: any[] = Array.isArray(nutri?.rows) ? nutri.rows : [];
+            if (!nutri || rows.length === 0) return null;
+            const pick = (v: any) =>
+              typeof v === 'object' && v !== null ? String(v[lang] ?? v.ro ?? v.en ?? '').trim() : String(v || '').trim();
+            const title = pick(nutri.title) || (lang === 'ro' ? 'Tabel Ingrediente & Compoziție' : 'Ingredients & Formula');
+            const netWt = String(nutri.net_weight || '').trim();
+            const servings = pick(nutri.servings_per_container);
+            const servingSize = pick(nutri.serving_size);
+            const footnote = pick(nutri.footnote);
+
+            return (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setIsIngredientsOpen(false)}
+                className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+              >
+                <motion.div
+                  initial={{ scale: 0.95, opacity: 0, y: 12 }}
+                  animate={{ scale: 1, opacity: 1, y: 0 }}
+                  exit={{ scale: 0.95, opacity: 0, y: 12 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full max-w-lg bg-zinc-950 border border-white/15 rounded-2xl p-5 sm:p-6 text-white shadow-2xl space-y-4"
+                >
+                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                    <div className="flex items-center gap-2">
+                      <FlaskConical className="w-5 h-5 text-[#e32f8c]" />
+                      <h3 className="text-base sm:text-lg font-black uppercase tracking-tight">
+                        {title}
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsIngredientsOpen(false)}
+                      className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-zinc-400 hover:text-white transition-all active:scale-[0.98] cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="space-y-3 text-xs sm:text-sm">
+                    {(netWt || servings || servingSize) && (
+                      <p className="text-zinc-300 leading-relaxed text-xs">
+                        {[
+                          netWt ? (lang === 'ro' ? `Cantitate netă: ${netWt}` : `Net weight: ${netWt}`) : '',
+                          servings,
+                          servingSize ? (lang === 'ro' ? `Doză: ${servingSize}` : `Serving: ${servingSize}`) : '',
+                        ].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
+
+                    <div className="overflow-x-auto max-h-[58vh] overflow-y-auto rounded-xl border border-white/10">
+                      <table className="w-full text-left border-collapse">
+                        <thead className="sticky top-0 bg-zinc-900/95 backdrop-blur-sm">
+                          <tr className="bg-white/5 text-[11px] font-black uppercase text-zinc-400">
+                            <th className="py-2.5 px-3">{lang === 'ro' ? 'Ingredient' : 'Ingredient'}</th>
+                            <th className="py-2.5 px-3">{lang === 'ro' ? 'Cantitate' : 'Amount'}</th>
+                            <th className="py-2.5 px-3">{lang === 'ro' ? 'Rol' : 'Function'}</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/10 text-xs font-bold">
+                          {rows.map((row, idx) => (
+                            <tr key={idx}>
+                              <td className="py-2.5 px-3 text-white">{pick(row.name)}</td>
+                              <td className="py-2.5 px-3 text-[#e32f8c] font-black whitespace-nowrap">
+                                {String(row.amount || '—')}
+                              </td>
+                              <td className="py-2.5 px-3 text-zinc-400 font-medium">
+                                {pick(row.role) || '—'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {footnote && (
+                      <p className="text-[11px] text-zinc-400 leading-relaxed">
+                        {footnote}
+                      </p>
+                    )}
+                  </div>
+                </motion.div>
+              </motion.div>
+            );
+          })()}
+        </AnimatePresence>,
+        document.body
+      )}
 
       {/* Interactive Size Guide Modal */}
       {mounted && typeof document !== 'undefined' && createPortal(

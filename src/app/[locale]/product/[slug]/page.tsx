@@ -19,7 +19,6 @@ import { getSiteUrl } from "@/lib/site-config";
 import { isDigitalProgramItem } from "@/lib/programs";
 import { resolveProgramDetailForProduct } from "@/lib/program-details";
 import { ProgramDetailsSection } from "@/components/programs/ProgramDetailsSection";
-import { ProductDetailsSection } from "@/components/product/ProductDetailsSection";
 import { getResolvedProductFaqs, filterInfluencersForProduct } from "@/lib/product-features";
 
 export const revalidate = 2592000; // Cache product page for 30 days — admin actions & "Șterge Cache" trigger on-demand revalidation
@@ -223,14 +222,12 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
         <ProductMainContainer product={product} initialStats={stats} />
       </div>
 
-      {/* 1.5 Digital Program Rich Breakdown OR Physical Product Benefits & Usage Guide */}
-      {programDetail ? (
+      {/* 1.5 Digital Program Rich Breakdown (Chapters, Target Audience & Structure) */}
+      {programDetail && (
         <>
           <div className="trenzone-luminous-divider" />
           <ProgramDetailsSection detail={programDetail} locale={locale} />
         </>
-      ) : (
-        <ProductDetailsSection product={product} locale={locale} />
       )}
 
       <div className="trenzone-luminous-divider" />

@@ -274,6 +274,7 @@ export function TrenProductShowcase({ products = [] }: TrenProductShowcaseProps)
     'x10-wrist-wraps': 3,
     'centura-powerlifting': 4,
     'tricou-trenzone': 5,
+    'smelling-salts': 6,
   };
 
   const sortedDisplayProducts = [...displayProducts].sort((a, b) => {
@@ -282,8 +283,8 @@ export function TrenProductShowcase({ products = [] }: TrenProductShowcaseProps)
     return orderA - orderB;
   });
 
-  // Max 5 products for desktop, 4 on mobile
-  const showcaseProducts = sortedDisplayProducts.slice(0, 5);
+  // Max 6 products on desktop, 4/6 cleanly wrapped on mobile
+  const showcaseProducts = sortedDisplayProducts.slice(0, 6);
 
   const x10Prod = displayProducts.find(p => p.slug === "x10-elbow-wraps") || displayProducts.find(p => p.slug.includes("x10-elbow")) || defaultProducts[0];
   const x5Prod = displayProducts.find(p => p.slug.includes("x5")) || defaultProducts[1];
@@ -342,13 +343,16 @@ export function TrenProductShowcase({ products = [] }: TrenProductShowcaseProps)
           </p>
         </div>
 
-        {/* Product Cards Grid: 2 centered if 2 products, or responsive grid */}
-        <div className={`grid grid-cols-2 ${showcaseProducts.length <= 2 ? 'sm:grid-cols-2 max-w-2xl mx-auto' : 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5'} gap-3 sm:gap-4 md:gap-6 mb-8 sm:mb-10`}>
+        {/* Product Cards Grid */}
+        <div className={`grid grid-cols-2 ${
+          showcaseProducts.length <= 2
+            ? 'sm:grid-cols-2 max-w-2xl mx-auto'
+            : showcaseProducts.length >= 6
+              ? 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6'
+              : 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5'
+        } gap-3 sm:gap-4 md:gap-6 mb-8 sm:mb-10`}>
           {showcaseProducts.map((product, idx) => (
-            <div
-              key={product.id}
-              className={idx >= 4 ? "hidden md:block" : ""}
-            >
+            <div key={product.id}>
               <ProductCard
                 product={product}
                 dark={true}

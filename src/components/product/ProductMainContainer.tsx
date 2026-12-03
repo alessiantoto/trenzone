@@ -289,7 +289,8 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
     }
   };
 
-  const isSelectionIncomplete = (product.variants ? !selectedVariant : false) || (hasSizes && !selectedSize);
+  const hasVariants = Boolean(product.variants?.options && product.variants.options.length > 0);
+  const isSelectionIncomplete = (hasVariants ? !selectedVariant : false) || (hasSizes && !selectedSize);
   const combinedVariantName = selectedVariant
     ? (hasSizes && selectedSize ? `${selectedVariant} · ${selectedSize}` : selectedVariant)
     : null;
@@ -554,7 +555,7 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
             )}
 
             {/* Variant Section */}
-            {product.variants && (
+            {hasVariants && product.variants && (
               <div className="mb-6" id="flavor-selector-container">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-[12px] font-black uppercase tracking-wider text-zinc-300">

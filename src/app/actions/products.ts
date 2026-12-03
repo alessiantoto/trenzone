@@ -42,6 +42,7 @@ const LOCAL_PRODUCT_IMAGES = new Set([
   'shirt_beast.webp',
   'shirt_soldier_of_god.webp',
   'shirt_pain_creates_men.webp',
+  'smelling_salts.webp',
 ]);
 
 const LEGACY_PRODUCT_IMAGE_MAP: Record<string, string> = {
@@ -80,15 +81,19 @@ const normalizeProductImageUrl = (url: any): string => {
 
 // Map DB row to Product interface
 const mapProduct = (p: any, preserveLocalized: boolean = false): Product => {
-  // name and description might be JSONB for i18n
+  // name, description and long_description might be JSONB for i18n
   const parsedName = parseJSONB(p.name);
   const parsedDesc = parseJSONB(p.description);
+  const parsedLongDesc = parseJSONB(p.long_description);
   const nameVal = preserveLocalized
     ? (parsedName && typeof parsedName === 'object' ? parsedName : (p.name || ''))
     : (parsedName && typeof parsedName === 'object' ? (parsedName.ro || parsedName.en || '') : (p.name || ''));
   const descVal = preserveLocalized
     ? (parsedDesc && typeof parsedDesc === 'object' ? parsedDesc : (p.description || ''))
     : (parsedDesc && typeof parsedDesc === 'object' ? (parsedDesc.ro || parsedDesc.en || '') : (p.description || ''));
+  const longDescVal = preserveLocalized
+    ? (parsedLongDesc && typeof parsedLongDesc === 'object' ? parsedLongDesc : (p.long_description || undefined))
+    : (parsedLongDesc && typeof parsedLongDesc === 'object' ? (parsedLongDesc.ro || parsedLongDesc.en || undefined) : (p.long_description || undefined));
 
   const DEFAULT_IMAGE = '/images/products/x10_elbow_wraps_purple.webp';
   const rawMain = (p.main_image && typeof p.main_image === 'string' && !p.main_image.includes('cdn.shopify.com')) ? p.main_image : DEFAULT_IMAGE;
@@ -168,6 +173,7 @@ const mapProduct = (p: any, preserveLocalized: boolean = false): Product => {
     originalPrice: p.original_price_numeric ? parseFloat(p.original_price_numeric) : (fallbackDigital?.originalPrice ? Number(fallbackDigital.originalPrice) : undefined),
     badge: p.badge || fallbackDigital?.badge || undefined,
     description: descVal,
+    long_description: longDescVal,
     image: mainImage,
     images: allImages,
     stock_quantity: p.stock_quantity ?? (isDigital ? 9999 : 0),
@@ -189,7 +195,7 @@ const mapProduct = (p: any, preserveLocalized: boolean = false): Product => {
   };
 };
 
-const PUBLIC_PRODUCT_COLUMNS = 'id, slug, name, price_numeric, original_price_numeric, description, main_image, images, badge, stock_quantity, weight, length_mm, width_mm, height_mm, is_active, variants, bundlevariants, advantages, usage_signs, specs_summary, metadata';
+const PUBLIC_PRODUCT_COLUMNS = 'id, slug, name, price_numeric, original_price_numeric, description, long_description, main_image, images, badge, stock_quantity, weight, length_mm, width_mm, height_mm, is_active, variants, bundlevariants, advantages, usage_signs, specs_summary, metadata';
 
 const FALLBACK_TRENZONE_PRODUCTS: Product[] = [
   {
@@ -558,10 +564,11 @@ const PRODUCT_DISPLAY_ORDER: Record<string, number> = {
   'x10-wrist-wraps': 3,
   'centura-powerlifting': 4,
   'tricou-trenzone': 5,
-  'pachet-programe-vlad-tren': 6,
-  'food-plan-vlad-tren': 7,
-  'training-program-vlad-tren': 8,
-  'bench-program-vlad-tren': 9,
+  'smelling-salts': 6,
+  'pachet-programe-vlad-tren': 7,
+  'food-plan-vlad-tren': 8,
+  'training-program-vlad-tren': 9,
+  'bench-program-vlad-tren': 10,
 };
 
 const mergeWithDigitalPrograms = (list: Product[], preserveLocalized = true): Product[] => {
@@ -625,7 +632,7 @@ const getCachedProducts = unstable_cache(
       return sortProductsCanonical(FALLBACK_TRENZONE_PRODUCTS);
     }
   },
-  ['public-products-list-v20'],
+  ['public-products-list-v21'],
   {
     revalidate: 2592000, // 30 days cache — purged on admin edit or manual cache clear
     tags: ['products']
@@ -679,7 +686,7 @@ const getCachedProductBySlug = unstable_cache(
       return fallback ? sortProductsCanonical([fallback])[0] : null;
     }
   },
-  ['product-by-slug-v18'],
+  ['product-by-slug-v19'],
   {
     revalidate: 2592000, // 30 days cache — purged on admin edit or manual cache clear
     tags: ['products']
@@ -841,6 +848,7 @@ export async function deleteProductServer(id: string): Promise<{ success: boolea
     revalidatePath('/sitemap.xml');
     revalidatePath('/[locale]/shop', 'page');
     revalidatePath('/[locale]', 'page');
+    revalidatePath('/[locale]/product/[slug]', 'page');
     revalidatePath('/admin/products');
 
     return { success: true };
@@ -1069,6 +1077,7 @@ export async function saveProductServer(formData: FormData): Promise<{ success: 
     revalidatePath('/sitemap.xml');
     revalidatePath('/[locale]/shop', 'page');
     revalidatePath('/[locale]', 'page');
+    revalidatePath('/[locale]/product/[slug]', 'page');
     revalidatePath('/admin/products');
 
     return { 

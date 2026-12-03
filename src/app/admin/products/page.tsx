@@ -500,7 +500,7 @@ export default function ProductsPage() {
           <p className="text-sm text-slate-500 mt-1">Gestionează inventarul, prețurile, variantele și vizibilitatea în magazin.</p>
         </div>
         <button 
-          onClick={() => setSelectedProduct({ id: 'nou', name: '', price: '0', inventory: 0, status: 'draft', image: null, variant_type: 'flavor' })}
+          onClick={() => router.push('/admin/products/new')}
           className="w-full md:w-auto min-h-[44px] h-11 px-5 bg-[#e32f8c] text-black rounded-xl text-sm font-black hover:bg-[#c41a72] transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2 shadow-sm shrink-0"
         >
           <Plus size={18} /> Adaugă Produs Nou

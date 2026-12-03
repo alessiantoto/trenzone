@@ -23,9 +23,52 @@ export default function ProductEditorPage() {
   const [activeTab, setActiveTab] = useState<'general' | 'variants' | 'images'>('general');
   const [statusDirty, setStatusDirty] = useState(false);
 
+  const isNewMode = slug === 'new' || slug === 'nou';
+
   useEffect(() => {
     async function load() {
       if (!slug) return;
+      if (isNewMode) {
+        setProduct({
+          id: 'new',
+          slug: '',
+          name: { ro: '', en: '' },
+          description: { ro: '', en: '' },
+          long_description: { ro: '', en: '' },
+          price: 99.99,
+          originalPrice: undefined,
+          badge: 'NOU',
+          image: '',
+          images: [],
+          stock_quantity: 50,
+          weight: 0.3,
+          length_mm: 100,
+          width_mm: 100,
+          height_mm: 100,
+          is_active: true,
+          is_digital: false,
+          variants: {
+            type: 'flavor',
+            label: { ro: 'Variantă', en: 'Variant' },
+            options: [],
+          },
+          advantages: { ro: [], en: [] },
+          usage_signs: { ro: [], en: [] },
+          specs_summary: {
+            is_digital: false,
+            ro: '',
+            en: '',
+            how_to_use: { ro: '', en: '' },
+            custom_sections: [],
+          },
+          metadata: {
+            stock_status: 'in_stock',
+            is_preorder: false,
+          },
+        } as Partial<Product>);
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
         // 1. Fetch via admin API route (consistent with all other admin pages)
@@ -50,10 +93,20 @@ export default function ProductEditorPage() {
       }
     }
     load();
-  }, [slug]);
+  }, [slug, isNewMode]);
 
   const handleChange = (field: string, value: any) => {
-    setProduct(prev => prev ? { ...prev, [field]: value } : null);
+    setProduct((prev) => {
+      if (!prev) return null;
+      if (field === 'images' && Array.isArray(value)) {
+        return {
+          ...prev,
+          images: value,
+          image: value[0] || '',
+        };
+      }
+      return { ...prev, [field]: value };
+    });
   };
 
   type ProductStockStatus = 'in_stock' | 'preorder' | 'preorder_backend' | 'sold_out';
@@ -127,6 +180,11 @@ export default function ProductEditorPage() {
 
   const handleSave = async () => {
     if (saving || !product || !product.id) return;
+    const rawName = typeof product.name === 'object' ? (product.name.ro || product.name.en) : product.name;
+    if (!String(rawName || '').trim()) {
+      toast.error("Te rugăm să introduci numele produsului înainte de salvare.");
+      return;
+    }
     setSaving(true);
     try {
       const res = await fetch('/api/admin/data?action=update-product', {
@@ -138,9 +196,10 @@ export default function ProductEditorPage() {
         const json = await res.json();
         if (json.success) {
           setStatusDirty(false);
-          toast.success("Produsul a fost actualizat cu succes!");
-          if (product.slug && product.slug !== slug) {
-            router.push(`/admin/products/${product.slug}`);
+          const nextSlug = json.data?.slug || product.slug;
+          toast.success(isNewMode ? "Produs nou creat cu succes!" : "Produsul a fost actualizat cu succes!");
+          if (nextSlug && (isNewMode || nextSlug !== slug)) {
+            router.replace(`/admin/products/${nextSlug}`);
           } else {
             router.refresh();
           }
@@ -148,11 +207,12 @@ export default function ProductEditorPage() {
         }
       }
 
-      await updateProductAdmin(product as any);
+      const fallbackRes = await updateProductAdmin(product as any);
       setStatusDirty(false);
-      toast.success("Produsul a fost actualizat cu succes!");
-      if (product.slug && product.slug !== slug) {
-        router.push(`/admin/products/${product.slug}`);
+      const nextSlug = fallbackRes?.data?.slug || product.slug;
+      toast.success(isNewMode ? "Produs nou creat cu succes!" : "Produsul a fost actualizat cu succes!");
+      if (nextSlug && (isNewMode || nextSlug !== slug)) {
+        router.replace(`/admin/products/${nextSlug}`);
       } else {
         router.refresh();
       }
@@ -249,7 +309,9 @@ export default function ProductEditorPage() {
     );
   }
 
-  const productName = typeof product.name === 'object' ? product.name.ro : product.name;
+  const productName =
+    (typeof product.name === 'object' ? (product.name.ro || product.name.en) : product.name) ||
+    (isNewMode ? 'Produs Nou' : 'Produs');
 
   const variantOptions = product.variants?.options || [];
   const variantStatusCounts = variantOptions.reduce(
@@ -303,17 +365,19 @@ export default function ProductEditorPage() {
             </div>
           </div>
           
-          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 sm:gap-3 shrink-0">
-            <a
-              href={`/ro/product/${product.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[44px] px-3 sm:px-4 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-2 hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm"
-              title="Deschide în magazin"
-            >
-              <ExternalLink size={15} className="shrink-0" />
-              <span className="truncate">Vezi în Magazin</span>
-            </a>
+          <div className={`grid ${!isNewMode && product.slug ? 'grid-cols-2' : 'grid-cols-1'} sm:flex sm:items-center gap-2.5 sm:gap-3 shrink-0`}>
+            {!isNewMode && product.slug && (
+              <a
+                href={`/ro/product/${product.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[44px] px-3 sm:px-4 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-2 hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm"
+                title="Deschide în magazin"
+              >
+                <ExternalLink size={15} className="shrink-0" />
+                <span className="truncate">Vezi în Magazin</span>
+              </a>
+            )}
             <button
               type="button"
               onClick={handleSave}
@@ -321,7 +385,7 @@ export default function ProductEditorPage() {
               className="min-h-[44px] px-3 sm:px-6 rounded-xl bg-[#e32f8c] text-black font-black text-xs sm:text-sm flex items-center justify-center gap-2 hover:bg-[#c41a72] transition-all active:scale-[0.98] disabled:opacity-50 shadow-sm cursor-pointer"
             >
               {saving ? <Loader2 size={17} className="animate-spin shrink-0" /> : <Save size={17} className="shrink-0" />}
-              <span className="truncate">{saving ? 'Se salvează...' : 'Salvează Modificările'}</span>
+              <span className="truncate">{saving ? 'Se salvează...' : isNewMode ? 'Creează Produsul' : 'Salvează Modificările'}</span>
             </button>
           </div>
         </div>
@@ -463,15 +527,13 @@ export default function ProductEditorPage() {
           >
             Informații Generale
           </button>
-          {product.variants && (
-            <button
-              type="button"
-              onClick={() => setActiveTab('variants')}
-              className={`min-h-[44px] px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-black uppercase tracking-wider transition-all active:scale-[0.98] border-b-2 whitespace-nowrap shrink-0 cursor-pointer ${activeTab === 'variants' ? 'border-[#e32f8c] text-[#e32f8c]' : 'border-transparent text-slate-400 hover:text-slate-900'}`}
-            >
-              Variante
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setActiveTab('variants')}
+            className={`min-h-[44px] px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-black uppercase tracking-wider transition-all active:scale-[0.98] border-b-2 whitespace-nowrap shrink-0 cursor-pointer ${activeTab === 'variants' ? 'border-[#e32f8c] text-[#e32f8c]' : 'border-transparent text-slate-400 hover:text-slate-900'}`}
+          >
+            Variante ({product.variants?.options?.length || 0})
+          </button>
           <button
             type="button"
             onClick={() => setActiveTab('images')}
@@ -487,7 +549,7 @@ export default function ProductEditorPage() {
             <GeneralInfoTab product={product} onChange={handleChange} />
           )}
           
-          {activeTab === 'variants' && product.variants && (
+          {activeTab === 'variants' && (
             <VariantsEditor product={product} onChange={handleChange} />
           )}
 
@@ -499,16 +561,18 @@ export default function ProductEditorPage() {
         {/* Mobile Sticky Bottom Save Bar */}
         <div className="sm:hidden sticky bottom-2 z-20 pt-1">
           <div className="bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl p-2 shadow-lg flex items-center gap-2">
-            <a
-              href={`/ro/product/${product.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="h-11 w-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 hover:bg-slate-200 transition-colors"
-              title="Vezi în magazin"
-              aria-label="Vezi în magazin"
-            >
-              <ExternalLink size={17} />
-            </a>
+            {!isNewMode && product.slug && (
+              <a
+                href={`/ro/product/${product.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-11 w-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 hover:bg-slate-200 transition-colors"
+                title="Vezi în magazin"
+                aria-label="Vezi în magazin"
+              >
+                <ExternalLink size={17} />
+              </a>
+            )}
             <button
               type="button"
               onClick={handleSave}
@@ -516,7 +580,7 @@ export default function ProductEditorPage() {
               className="flex-1 h-11 px-4 rounded-xl bg-[#e32f8c] text-black font-black text-sm flex items-center justify-center gap-2 hover:bg-[#c41a72] transition-all active:scale-[0.98] disabled:opacity-50 shadow-sm cursor-pointer"
             >
               {saving ? <Loader2 size={17} className="animate-spin shrink-0" /> : <Save size={17} className="shrink-0" />}
-              <span>{saving ? 'Se salvează...' : 'Salvează Modificările'}</span>
+              <span>{saving ? 'Se salvează...' : isNewMode ? 'Creează Produsul' : 'Salvează Modificările'}</span>
             </button>
           </div>
         </div>

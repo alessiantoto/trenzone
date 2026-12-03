@@ -64,6 +64,7 @@ export async function getAdminProductBySlug(slugOrId: string): Promise<any | nul
 
   if (!slugOrId) return null;
   const decoded = decodeURIComponent(slugOrId);
+  if (decoded === 'new' || decoded === 'nou') return null;
   const normalized = normalizeProductUuid(decoded);
   const isUUID = UUID_REGEX.test(normalized);
 
@@ -126,6 +127,7 @@ export async function getAdminProductBySlug(slugOrId: string): Promise<any | nul
     is_digital: isDigital,
     name: parseJsonSafe(data.name),
     description: parseJsonSafe(data.description),
+    long_description: parseJsonSafe(data.long_description),
     price: data.price_numeric !== null && data.price_numeric !== undefined ? Number(data.price_numeric) : 0,
     originalPrice: data.original_price_numeric !== null && data.original_price_numeric !== undefined ? Number(data.original_price_numeric) : undefined,
     badge: data.badge || null,
@@ -157,6 +159,17 @@ export async function updateProductAdmin(product: Partial<Product> & { id: strin
   if (product.price !== undefined) updateData.price_numeric = product.price;
   if (product.originalPrice !== undefined) updateData.original_price_numeric = product.originalPrice;
   if (product.description !== undefined) updateData.description = typeof product.description === 'string' ? { ro: product.description, en: product.description } : product.description;
+  if ((product as any).long_description !== undefined) {
+    const rawLong = (product as any).long_description;
+    updateData.long_description =
+      typeof rawLong === 'string'
+        ? rawLong
+        : rawLong && typeof rawLong === 'object'
+          ? JSON.stringify(rawLong)
+          : null;
+  }
+  if ((product as any).meta_title !== undefined) updateData.meta_title = (product as any).meta_title;
+  if ((product as any).meta_description !== undefined) updateData.meta_description = (product as any).meta_description;
   if ((product as any).badge !== undefined) updateData.badge = (product as any).badge;
   if (product.image !== undefined) updateData.main_image = product.image;
   if (product.images !== undefined) {
@@ -191,6 +204,7 @@ export async function updateProductAdmin(product: Partial<Product> & { id: strin
   }
 
   const rawId = String(product.id || '').trim();
+  const isNewProduct = !rawId || rawId === 'new' || rawId === 'nou';
   const normalizedId = normalizeProductUuid(rawId);
 
   const fallbackDigital = DIGITAL_PROGRAM_PRODUCTS.find(
@@ -198,9 +212,9 @@ export async function updateProductAdmin(product: Partial<Product> & { id: strin
   );
   const lookupSlug = product.slug || fallbackDigital?.slug;
 
-  // Check for deleted images to prevent ghost files (match by valid UUID first, then slug fallback)
+  // Check for deleted images to prevent ghost files (skip lookup when creating a brand-new product)
   let oldProduct: { id: string; images: string[] | null } | null = null;
-  if (UUID_REGEX.test(normalizedId)) {
+  if (!isNewProduct && UUID_REGEX.test(normalizedId)) {
     const res = await supabaseAdmin
       .from('products')
       .select('id, images')
@@ -208,7 +222,7 @@ export async function updateProductAdmin(product: Partial<Product> & { id: strin
       .maybeSingle();
     oldProduct = res.data;
   }
-  if (!oldProduct && lookupSlug) {
+  if (!isNewProduct && !oldProduct && lookupSlug) {
     const res = await supabaseAdmin
       .from('products')
       .select('id, images')
@@ -230,29 +244,51 @@ export async function updateProductAdmin(product: Partial<Product> & { id: strin
     data = res.data;
     error = res.error;
   } else {
-    const resolvedId = UUID_REGEX.test(normalizedId)
-      ? normalizedId
-      : fallbackDigital?.id && UUID_REGEX.test(fallbackDigital.id)
-      ? fallbackDigital.id
-      : crypto.randomUUID();
+    const resolvedId =
+      !isNewProduct && UUID_REGEX.test(normalizedId)
+        ? normalizedId
+        : fallbackDigital?.id && UUID_REGEX.test(fallbackDigital.id)
+        ? fallbackDigital.id
+        : crypto.randomUUID();
+    const rawTitleForSlug =
+      typeof updateData.name === 'object'
+        ? updateData.name?.ro || updateData.name?.en || 'produs'
+        : String(updateData.name || 'produs');
+    let baseSlug =
+      String(updateData.slug || fallbackDigital?.slug || product.slug || rawTitleForSlug)
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]+/g, '-')
+        .replace(/^-+|-+$/g, '') || `produs-${Date.now()}`;
+    if (isNewProduct) {
+      const { data: conflict } = await supabaseAdmin
+        .from('products')
+        .select('id')
+        .eq('slug', baseSlug)
+        .maybeSingle();
+      if (conflict) {
+        baseSlug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
+      }
+    }
+    const isDigitalProd = Boolean(updateData.specs_summary?.is_digital);
     const insertPayload: any = {
+      ...updateData,
       id: resolvedId,
-      slug: updateData.slug || fallbackDigital?.slug || product.slug,
-      name: updateData.name || fallbackDigital?.name || { ro: 'Produs', en: 'Product' },
+      slug: baseSlug,
+      name: updateData.name || fallbackDigital?.name || { ro: 'Produs Nou', en: 'New Product' },
       description: updateData.description || fallbackDigital?.description || { ro: '', en: '' },
-      price_numeric: updateData.price_numeric ?? fallbackDigital?.price ?? 49,
+      price_numeric: updateData.price_numeric ?? fallbackDigital?.price ?? 99.99,
       original_price_numeric: updateData.original_price_numeric ?? fallbackDigital?.originalPrice ?? null,
       main_image: updateData.main_image ?? fallbackDigital?.image ?? null,
       images: updateData.images ?? fallbackDigital?.images ?? (fallbackDigital?.image ? [fallbackDigital.image] : []),
       variants: updateData.variants ?? fallbackDigital?.variants ?? null,
-      advantages: updateData.advantages ?? fallbackDigital?.benefits ?? null,
-      stock_quantity: updateData.stock_quantity ?? fallbackDigital?.stock_quantity ?? 9999,
-      weight: updateData.weight ?? fallbackDigital?.weight ?? 0,
-      length_mm: updateData.length_mm ?? 0,
-      width_mm: updateData.width_mm ?? 0,
-      height_mm: updateData.height_mm ?? 0,
+      advantages: updateData.advantages ?? fallbackDigital?.benefits ?? { ro: [], en: [] },
+      usage_signs: updateData.usage_signs ?? { ro: [], en: [] },
+      stock_quantity: updateData.stock_quantity ?? fallbackDigital?.stock_quantity ?? (isDigitalProd ? 9999 : 50),
+      weight: updateData.weight ?? fallbackDigital?.weight ?? (isDigitalProd ? 0 : 0.3),
+      length_mm: updateData.length_mm ?? (isDigitalProd ? 0 : 100),
+      width_mm: updateData.width_mm ?? (isDigitalProd ? 0 : 100),
+      height_mm: updateData.height_mm ?? (isDigitalProd ? 0 : 100),
       is_active: updateData.is_active ?? true,
-      ...updateData,
     };
     const res = await supabaseAdmin
       .from('products')

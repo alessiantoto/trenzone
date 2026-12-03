@@ -16,6 +16,9 @@ import {
   Video,
   HelpCircle,
   RotateCcw,
+  Layers,
+  ShieldAlert,
+  Sparkles,
 } from "lucide-react";
 import { uploadProductImage } from "@/app/actions/admin-products";
 import { getProgramFilesAction, removeProgramPdfSlotAction } from "@/app/actions/programs";
@@ -381,6 +384,35 @@ export function GeneralInfoTab({ product, onChange }: GeneralInfoTabProps) {
   const descRO = typeof product.description === 'object' ? product.description?.ro : product.description;
   const descEN = typeof product.description === 'object' ? product.description?.en : '';
 
+  const longDescObj = (product as any).long_description && typeof (product as any).long_description === 'object'
+    ? (product as any).long_description
+    : (() => {
+        if (typeof (product as any).long_description === 'string') {
+          try {
+            const p = JSON.parse((product as any).long_description);
+            if (p && typeof p === 'object') return p;
+          } catch {}
+          return { ro: (product as any).long_description, en: '' };
+        }
+        return { ro: '', en: '' };
+      })();
+  const longDescRO = longDescObj.ro || '';
+  const longDescEN = longDescObj.en || '';
+
+  const howToUseObj = specsSummary.how_to_use && typeof specsSummary.how_to_use === 'object'
+    ? specsSummary.how_to_use
+    : { ro: '', en: '' };
+  const howToUseRO = howToUseObj.ro || '';
+  const howToUseEN = howToUseObj.en || '';
+
+  const slugifyTitle = (val: string) =>
+    String(val || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
   // Advantages helpers
   const advantagesObj = (product.advantages && typeof product.advantages === 'object') ? product.advantages : { ro: [], en: [] };
   const advantagesRO: string[] = Array.isArray(advantagesObj.ro) ? advantagesObj.ro : [];
@@ -677,18 +709,29 @@ export function GeneralInfoTab({ product, onChange }: GeneralInfoTabProps) {
             <label className="text-[10px] font-black uppercase text-slate-500">
               Slug URL (Adresă magazin)
             </label>
-            {product.slug && (
-              <a 
-                href={`/ro/product/${product.slug}`} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="text-[11px] text-[#e32f8c] hover:underline font-bold flex items-center gap-1 shrink-0"
-                title="Deschide pagina produsului în magazin"
-              >
-                <span>Vezi în magazin</span>
-                <ExternalLink size={12} />
-              </a>
-            )}
+            <div className="flex items-center gap-3">
+              {(nameRO || nameEN) && (
+                <button
+                  type="button"
+                  onClick={() => onChange("slug", slugifyTitle(nameRO || nameEN || ""))}
+                  className="text-[10px] font-black uppercase text-slate-600 hover:text-[#e32f8c] cursor-pointer"
+                >
+                  Generează din nume
+                </button>
+              )}
+              {product.slug && product.id !== 'new' && (
+                <a 
+                  href={`/ro/product/${product.slug}`} 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="text-[11px] text-[#e32f8c] hover:underline font-bold flex items-center gap-1 shrink-0"
+                  title="Deschide pagina produsului în magazin"
+                >
+                  <span>Vezi în magazin</span>
+                  <ExternalLink size={12} />
+                </a>
+              )}
+            </div>
           </div>
           <input 
             type="text" 
@@ -907,6 +950,113 @@ export function GeneralInfoTab({ product, onChange }: GeneralInfoTabProps) {
         </div>
       </div>
 
+      {/* DESCRIERE DETALIATĂ (Secțiunea Cu ce te ajută) */}
+      <div className="pt-5 border-t border-slate-100 space-y-3">
+        <div>
+          <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+            <Sparkles size={14} className="text-[#e32f8c] shrink-0" />
+            <span>Descriere Detaliată / De ce face diferența (RO & EN)</span>
+          </h4>
+          <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+            Apare în cardul dedicat de prezentare sub secțiunea principală a produsului.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          <div className="min-w-0">
+            <label className="text-[10px] font-black uppercase text-slate-400 mb-1.5 block">
+              Text Detaliat (Română)
+            </label>
+            <textarea
+              rows={4}
+              value={longDescRO}
+              onChange={(e) => onChange("long_description", { ro: e.target.value, en: longDescEN })}
+              placeholder="Explică pe larg beneficiile reale și cum ajută produsul la antrenament..."
+              className="w-full min-w-0 p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-xs font-medium text-slate-900 focus:outline-none focus:border-[#e32f8c] focus:bg-white transition-all resize-y shadow-2xs leading-relaxed"
+            />
+          </div>
+          <div className="min-w-0">
+            <label className="text-[10px] font-black uppercase text-slate-400 mb-1.5 block">
+              Detailed Story (English)
+            </label>
+            <textarea
+              rows={4}
+              value={longDescEN}
+              onChange={(e) => onChange("long_description", { ro: longDescRO, en: e.target.value })}
+              placeholder="Detailed product breakdown in English..."
+              className="w-full min-w-0 p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-xs font-medium text-slate-900 focus:outline-none focus:border-[#e32f8c] focus:bg-white transition-all resize-y shadow-2xs leading-relaxed"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* MOD DE UTILIZARE & SPECIFICAȚII TEHNICE */}
+      <div className="pt-5 border-t border-slate-100 space-y-4">
+        <div>
+          <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+            <ShieldAlert size={14} className="text-amber-500 shrink-0" />
+            <span>Mod de Utilizare & Siguranță + Specificații Tehnice</span>
+          </h4>
+          <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+            Specificațiile separate prin „|” (ex: Format: 30ml | Intensitate: Maximă) sunt afișate ca și carduri individuale.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="min-w-0">
+            <label className="text-[10px] font-black uppercase text-slate-400 mb-1.5 block">
+              Mod de Utilizare & Siguranță (Română)
+            </label>
+            <textarea
+              rows={3}
+              value={howToUseRO}
+              onChange={(e) =>
+                updateSpecsSummary({ how_to_use: { ro: e.target.value, en: howToUseEN } })
+              }
+              placeholder="Ex: Ține flaconul la 15-20 cm de nas, inspiră scurt 1s..."
+              className="w-full min-w-0 p-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-xs font-medium text-slate-900 focus:outline-none focus:border-[#e32f8c] focus:bg-white transition-all resize-y"
+            />
+          </div>
+          <div className="min-w-0">
+            <label className="text-[10px] font-black uppercase text-slate-400 mb-1.5 block">
+              How To Use & Safety (English)
+            </label>
+            <textarea
+              rows={3}
+              value={howToUseEN}
+              onChange={(e) =>
+                updateSpecsSummary({ how_to_use: { ro: howToUseRO, en: e.target.value } })
+              }
+              placeholder="Ex: Hold bottle 15-20 cm away from nose..."
+              className="w-full min-w-0 p-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-xs font-medium text-slate-900 focus:outline-none focus:border-[#e32f8c] focus:bg-white transition-all resize-y"
+            />
+          </div>
+          <div className="min-w-0">
+            <label className="text-[10px] font-black uppercase text-slate-400 mb-1.5 flex items-center gap-1">
+              <Layers size={11} className="text-[#e32f8c]" /> Specificații Tehnice (RO — separate cu |)
+            </label>
+            <input
+              type="text"
+              value={specsSummary.ro || ""}
+              onChange={(e) => updateSpecsSummary({ ro: e.target.value })}
+              placeholder="Ex: Concentrație: Amoniac Activ | Utilizări: 100+ inhalări"
+              className="w-full min-w-0 h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-xs font-bold text-slate-900 focus:outline-none focus:border-[#e32f8c] focus:bg-white"
+            />
+          </div>
+          <div className="min-w-0">
+            <label className="text-[10px] font-black uppercase text-slate-400 mb-1.5 flex items-center gap-1">
+              <Layers size={11} className="text-[#e32f8c]" /> Technical Specs (EN — separated with |)
+            </label>
+            <input
+              type="text"
+              value={specsSummary.en || ""}
+              onChange={(e) => updateSpecsSummary({ en: e.target.value })}
+              placeholder="Ex: Formula: High-Potency Ammonia | Servings: 100+ Hits"
+              className="w-full min-w-0 h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-xs font-bold text-slate-900 focus:outline-none focus:border-[#e32f8c] focus:bg-white"
+            />
+          </div>
+        </div>
+      </div>
+
       {/* PUNCTE FORTE & AVANTAJE */}
       <BilingualListSection
         title="Puncte Forte & Avantaje Cheie"
@@ -944,6 +1094,116 @@ export function GeneralInfoTab({ product, onChange }: GeneralInfoTabProps) {
         onChangeItem={handleUsageChange}
         onRemoveItem={handleRemoveUsageSign}
       />
+
+      {/* SECȚIUNI EXTRA PERSONALIZATE */}
+      {(() => {
+        const customSections: Array<{ title: { ro: string; en: string }; body: { ro: string; en: string } }> =
+          Array.isArray(specsSummary.custom_sections) ? specsSummary.custom_sections : [];
+        return (
+          <div className="pt-5 border-t border-slate-100 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+                  <Layers size={14} className="text-[#e32f8c] shrink-0" />
+                  <span>Secțiuni Custom Extra (Opțional)</span>
+                </h4>
+                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                  Adaugă carduri suplimentare (ex: Atenționări, Ingrediente, Pachetul conține) pe pagina produsului.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  updateSpecsSummary({
+                    custom_sections: [
+                      ...customSections,
+                      { title: { ro: "", en: "" }, body: { ro: "", en: "" } },
+                    ],
+                  })
+                }
+                className="w-full sm:w-auto min-h-[40px] px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+              >
+                <Plus size={13} />
+                <span>Adaugă Secțiune Extra</span>
+              </button>
+            </div>
+
+            {customSections.length > 0 && (
+              <div className="space-y-3">
+                {customSections.map((sec, idx) => (
+                  <div
+                    key={idx}
+                    className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-black uppercase text-slate-500">
+                        Secțiune Extra #{idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateSpecsSummary({
+                            custom_sections: customSections.filter((_, i) => i !== idx),
+                          })
+                        }
+                        className="text-red-500 hover:text-red-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Trash2 size={13} /> Șterge
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <input
+                        type="text"
+                        value={sec.title?.ro || ""}
+                        onChange={(e) => {
+                          const next = [...customSections];
+                          next[idx] = { ...next[idx], title: { ...next[idx].title, ro: e.target.value } };
+                          updateSpecsSummary({ custom_sections: next });
+                        }}
+                        placeholder="Titlu RO (ex: Ce conține pachetul)"
+                        className="w-full min-w-0 px-3 py-2 bg-white border border-slate-200 rounded-xl text-base sm:text-xs font-bold text-slate-900"
+                      />
+                      <input
+                        type="text"
+                        value={sec.title?.en || ""}
+                        onChange={(e) => {
+                          const next = [...customSections];
+                          next[idx] = { ...next[idx], title: { ...next[idx].title, en: e.target.value } };
+                          updateSpecsSummary({ custom_sections: next });
+                        }}
+                        placeholder="Title EN (ex: What's Inside)"
+                        className="w-full min-w-0 px-3 py-2 bg-white border border-slate-200 rounded-xl text-base sm:text-xs font-bold text-slate-900"
+                      />
+                      <textarea
+                        rows={3}
+                        value={sec.body?.ro || ""}
+                        onChange={(e) => {
+                          const next = [...customSections];
+                          next[idx] = { ...next[idx], body: { ...next[idx].body, ro: e.target.value } };
+                          updateSpecsSummary({ custom_sections: next });
+                        }}
+                        placeholder="Conținut RO..."
+                        className="w-full min-w-0 px-3 py-2 bg-white border border-slate-200 rounded-xl text-base sm:text-xs font-medium text-slate-700 resize-y"
+                      />
+                      <textarea
+                        rows={3}
+                        value={sec.body?.en || ""}
+                        onChange={(e) => {
+                          const next = [...customSections];
+                          next[idx] = { ...next[idx], body: { ...next[idx].body, en: e.target.value } };
+                          updateSpecsSummary({ custom_sections: next });
+                        }}
+                        placeholder="Content EN..."
+                        className="w-full min-w-0 px-3 py-2 bg-white border border-slate-200 rounded-xl text-base sm:text-xs font-medium text-slate-700 resize-y"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* CELE 3 CARDURI SUB BUTONUL DE COȘ (HIGHLIGHTS PERSONALIZABILE) */}
       {(() => {

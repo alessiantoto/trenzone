@@ -51,6 +51,7 @@ type ProductKind =
   | 'elbow-wraps'
   | 'wrist-wraps'
   | 'belt'
+  | 'smelling-salts'
   | 'apparel'
   | 'generic-physical';
 
@@ -82,6 +83,14 @@ export function detectProductKind(product?: Partial<Product> | null): ProductKin
 
   if (hay.includes('wrist')) return 'wrist-wraps';
   if (hay.includes('belt') || hay.includes('centur')) return 'belt';
+  if (
+    hay.includes('salt') ||
+    hay.includes('smelling') ||
+    hay.includes('ammon') ||
+    hay.includes('amoniac')
+  ) {
+    return 'smelling-salts';
+  }
   if (
     hay.includes('tricou') ||
     hay.includes('shirt') ||
@@ -215,6 +224,25 @@ export function getDefaultProductHighlights(
           icon: 'dumbbell',
           title: { ro: 'BRACING MAXIM', en: 'MAXIMUM BRACING' },
           subtitle: { ro: 'Stabilitate la squat & deadlift', en: 'Rock-solid on squats & pulls' },
+        },
+      ];
+
+    case 'smelling-salts':
+      return [
+        {
+          icon: 'zap',
+          title: { ro: 'ACTIVARE INSTANTĂ', en: 'INSTANT ACTIVATION' },
+          subtitle: { ro: 'Focus & adrenalină în 1 secundă', en: 'Peak focus & adrenaline in 1s' },
+        },
+        {
+          icon: 'flame',
+          title: { ro: 'GRAD COMPETIȚIE', en: 'COMPETITION STRENGTH' },
+          subtitle: { ro: 'Formulă extra-strong pt. PR-uri', en: 'Extra-strong formula for PRs' },
+        },
+        {
+          icon: 'shield',
+          title: { ro: 'FLACON ETANȘ', en: 'AIRTIGHT BOTTLE' },
+          subtitle: { ro: '100+ inhalări · Nu își pierde tăria', en: '100+ hits · Locks freshness in' },
         },
       ];
 
@@ -460,6 +488,64 @@ export function getDefaultProductFaqs(
           {
             question: 'Can I exchange sizes if needed?',
             answer: 'Yes — you have 30 days for quick size exchanges or returns (items must be unworn with original tags and packaging intact).',
+          },
+        ];
+  }
+
+  if (kind === 'smelling-salts') {
+    return isRo
+      ? [
+          {
+            question: 'Cum se folosesc corect sărurile de amoniac (Smelling Salts)?',
+            answer:
+              'Ține flaconul la o distanță de 15–20 cm de nas (nu îl lipi niciodată de nări), inspiră scurt 1 secundă înainte de seria grea sau încercarea de PR și închide capacul ermetic imediat după utilizare.',
+          },
+          {
+            question: 'Cu ce ajută Smelling Salts la antrenament?',
+            answer:
+              'Inhalarea scurtă stimulează reflexul respirator și eliberarea rapidă de adrenalină, oferind un boost imediat de vigilență, concentrare și agresivitate controlată înainte de genuflexiuni, bench press sau îndreptări grele.',
+          },
+          {
+            question: 'Câte utilizări are un flacon și cât rezistă?',
+            answer:
+              'Un flacon oferă peste 100 de inhalări puternice dacă este închis strâns după fiecare folosire și păstrat la loc uscat și răcoros, ferit de căldură directă.',
+          },
+          {
+            question: 'Sunt permise în competițiile de powerlifting?',
+            answer:
+              'Da, sărurile pe bază de amoniac sunt folosite uzual înainte de urcarea pe platformă în powerlifting și strongman (între încercări, nu pe platformă în timpul ridicării propriu-zise, conform regulamentului fiecărei federații).',
+          },
+          {
+            question: 'Cât durează livrarea și care este politica de retur?',
+            answer:
+              'Livrare rapidă prin curier în 1-2 zile lucrătoare în România și 3-5 zile internațional. Beneficiezi de 30 de zile drept de retur pentru flacoanele sigilate și nedesfăcute.',
+          },
+        ]
+      : [
+          {
+            question: 'How do you safely use Smelling Salts?',
+            answer:
+              'Hold the bottle 15–20 cm (6–8 inches) away from your nose — never press it directly to your nostrils — take a quick 1-second sniff right before your heavy lift, and tightly seal the cap immediately afterward.',
+          },
+          {
+            question: 'How do Smelling Salts help your lifts?',
+            answer:
+              'The sharp ammonia vapor triggers an acute respiratory reflex and adrenaline surge, sharpening mental focus, alertness, and central nervous system drive before max squats, bench press, or deadlifts.',
+          },
+          {
+            question: 'How many hits does one bottle last?',
+            answer:
+              'Each airtight bottle delivers 100+ strong hits when tightly capped after every use and stored away from heat.',
+          },
+          {
+            question: 'Are they allowed in powerlifting competitions?',
+            answer:
+              'Yes, ammonia inhalants are widely used backstage before heavy attempts in powerlifting and strongman (follow federation rules regarding backstage-only use).',
+          },
+          {
+            question: 'How fast is shipping and what is the return policy?',
+            answer:
+              'Express courier delivery takes 1-2 business days in Romania and 3-5 business days internationally, with a 30-day return window for sealed, unopened bottles.',
           },
         ];
   }

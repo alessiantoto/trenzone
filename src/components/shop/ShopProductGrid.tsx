@@ -50,7 +50,7 @@ export function ShopProductGrid({ products, dark = true }: ShopProductGridProps)
   const filterPills: Array<{ id: ShopFilter; label: string; count: number }> = [
     { id: "all", label: isRo ? "Toate" : "All", count: products.length },
     { id: "wraps", label: isRo ? "Benzi de Cot & Încheietură" : "Elbow & Wrist Wraps", count: wrapsCount },
-    { id: "gear", label: isRo ? "Centuri & Îmbrăcăminte" : "Belts & Apparel", count: gearCount },
+    { id: "gear", label: isRo ? "Centuri, Tricouri & Accesorii" : "Belts, Apparel & Gear", count: gearCount },
   ];
 
   return (

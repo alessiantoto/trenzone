@@ -1060,6 +1060,29 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
               );
             })()}
 
+            {!isDigitalProgramItem(product) && (() => {
+              const lang = locale === 'en' ? 'en' : 'ro';
+              const sw = (product as any)?.specs_summary?.safety_warnings;
+              const swText =
+                typeof sw === 'object' && sw !== null
+                  ? String(sw[lang] ?? sw.ro ?? sw.en ?? '').trim()
+                  : typeof sw === 'string'
+                    ? sw.trim()
+                    : '';
+              if (!swText) return null;
+              return (
+                <div className="mt-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.04] px-3.5 py-2.5 space-y-1">
+                  <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-amber-400">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{lang === 'ro' ? 'Avertismente Legale & Siguranță' : 'Legal & Safety Warnings'}</span>
+                  </div>
+                  <p className="text-[11px] text-zinc-300 leading-relaxed whitespace-pre-line">
+                    {swText}
+                  </p>
+                </div>
+              );
+            })()}
+
             {/* Compact Hairline Detail Accordion (closed by default to prevent mobile scroll fatigue) */}
             {!isDigitalProgramItem(product) && (() => {
               const lang = locale === 'en' ? 'en' : 'ro';

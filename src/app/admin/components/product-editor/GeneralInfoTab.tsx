@@ -406,6 +406,12 @@ export function GeneralInfoTab({ product, onChange }: GeneralInfoTabProps) {
   const howToUseRO = howToUseObj.ro || '';
   const howToUseEN = howToUseObj.en || '';
 
+  const safetyWarningsObj = specsSummary.safety_warnings && typeof specsSummary.safety_warnings === 'object'
+    ? specsSummary.safety_warnings
+    : { ro: '', en: '' };
+  const safetyWarningsRO = safetyWarningsObj.ro || '';
+  const safetyWarningsEN = safetyWarningsObj.en || '';
+
   const slugifyTitle = (val: string) =>
     String(val || '')
       .normalize('NFD')
@@ -1029,6 +1035,34 @@ export function GeneralInfoTab({ product, onChange }: GeneralInfoTabProps) {
               }
               placeholder="Ex: Hold bottle 15-20 cm away from nose..."
               className="w-full min-w-0 p-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-xs font-medium text-slate-900 focus:outline-none focus:border-[#e32f8c] focus:bg-white transition-all resize-y"
+            />
+          </div>
+          <div className="min-w-0">
+            <label className="text-[10px] font-black uppercase text-amber-600 mb-1.5 block">
+              Avertismente Legale & Siguranță (Română)
+            </label>
+            <textarea
+              rows={3}
+              value={safetyWarningsRO}
+              onChange={(e) =>
+                updateSpecsSummary({ safety_warnings: { ro: e.target.value, en: safetyWarningsEN } })
+              }
+              placeholder="Ex: Doar 18+. Exclusiv uz extern..."
+              className="w-full min-w-0 p-3 bg-amber-50/40 border border-amber-200 rounded-xl text-base sm:text-xs font-medium text-slate-900 focus:outline-none focus:border-[#e32f8c] focus:bg-white transition-all resize-y"
+            />
+          </div>
+          <div className="min-w-0">
+            <label className="text-[10px] font-black uppercase text-amber-600 mb-1.5 block">
+              Legal & Safety Warnings (English)
+            </label>
+            <textarea
+              rows={3}
+              value={safetyWarningsEN}
+              onChange={(e) =>
+                updateSpecsSummary({ safety_warnings: { ro: safetyWarningsRO, en: e.target.value } })
+              }
+              placeholder="Ex: 18+ only. External inhalation only..."
+              className="w-full min-w-0 p-3 bg-amber-50/40 border border-amber-200 rounded-xl text-base sm:text-xs font-medium text-slate-900 focus:outline-none focus:border-[#e32f8c] focus:bg-white transition-all resize-y"
             />
           </div>
           <div className="min-w-0">

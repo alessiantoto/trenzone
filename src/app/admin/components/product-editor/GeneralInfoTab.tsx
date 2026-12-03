@@ -19,6 +19,7 @@ import {
   Layers,
   ShieldAlert,
   Sparkles,
+  FlaskConical,
 } from "lucide-react";
 import { uploadProductImage } from "@/app/actions/admin-products";
 import { getProgramFilesAction, removeProgramPdfSlotAction } from "@/app/actions/programs";
@@ -1592,6 +1593,284 @@ export function GeneralInfoTab({ product, onChange }: GeneralInfoTabProps) {
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* TABEL INGREDIENTE / VALORI NUTRIȚIONALE (SUPPLEMENT FACTS) */}
+      {(() => {
+        const table = (specsSummary.nutrition_table && typeof specsSummary.nutrition_table === "object"
+          ? specsSummary.nutrition_table
+          : null) as {
+          enabled?: boolean;
+          title?: { ro?: string; en?: string };
+          net_weight?: string;
+          serving_size?: { ro?: string; en?: string };
+          servings_per_container?: { ro?: string; en?: string };
+          rows?: Array<{
+            name?: { ro?: string; en?: string };
+            amount?: string;
+            role?: { ro?: string; en?: string };
+          }>;
+          footnote?: { ro?: string; en?: string };
+        } | null;
+        const rows = Array.isArray(table?.rows) ? table!.rows! : [];
+        const hasTable = Boolean(table && table.enabled !== false);
+
+        const updateTable = (patch: Record<string, any>) => {
+          updateSpecsSummary({
+            nutrition_table: {
+              enabled: true,
+              title: { ro: "Tabel Ingrediente & Compoziție", en: "Ingredients & Formula Facts" },
+              net_weight: "",
+              serving_size: { ro: "", en: "" },
+              servings_per_container: { ro: "", en: "" },
+              rows: [],
+              footnote: { ro: "", en: "" },
+              ...(table || {}),
+              ...patch,
+            },
+          });
+        };
+
+        return (
+          <div className="pt-5 border-t border-slate-100 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+                  <FlaskConical size={14} className="text-[#e32f8c] shrink-0" />
+                  <span>Tabel Ingrediente / Valori Nutriționale</span>
+                </h4>
+                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                  Ideal pentru Smelling Salts, suplimente sau formule cu gramaj și ingrediente active.
+                </p>
+              </div>
+              {!hasTable ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateSpecsSummary({
+                      nutrition_table: {
+                        enabled: true,
+                        title: { ro: "Tabel Ingrediente & Compoziție", en: "Ingredients & Formula Facts" },
+                        net_weight: "30 g",
+                        serving_size: { ro: "1 porție / utilizare", en: "1 serving / hit" },
+                        servings_per_container: { ro: "", en: "" },
+                        rows: [
+                          {
+                            name: { ro: "Ingredient principal", en: "Main ingredient" },
+                            amount: "30 g",
+                            role: { ro: "Efect principal", en: "Primary benefit" },
+                          },
+                        ],
+                        footnote: { ro: "", en: "" },
+                      },
+                    })
+                  }
+                  className="w-full sm:w-auto min-h-[40px] px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                >
+                  <Plus size={13} />
+                  <span>Activează Tabel Ingrediente</span>
+                </button>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateTable({
+                        rows: [
+                          ...rows,
+                          { name: { ro: "", en: "" }, amount: "", role: { ro: "", en: "" } },
+                        ],
+                      })
+                    }
+                    className="min-h-[38px] px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Plus size={13} /> Adaugă Ingredient
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => updateSpecsSummary({ nutrition_table: undefined })}
+                    className="min-h-[38px] px-3 py-1.5 bg-white border border-red-200 hover:bg-red-50 text-red-600 text-xs font-bold rounded-xl cursor-pointer"
+                  >
+                    Șterge Tabel
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {hasTable && table && (
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="text-[10px] font-black uppercase text-slate-400 mb-1 block">Titlu Tabel (RO)</label>
+                    <input
+                      type="text"
+                      value={table.title?.ro || ""}
+                      onChange={(e) => updateTable({ title: { ...(table.title || {}), ro: e.target.value } })}
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-black uppercase text-slate-400 mb-1 block">Table Title (EN)</label>
+                    <input
+                      type="text"
+                      value={table.title?.en || ""}
+                      onChange={(e) => updateTable({ title: { ...(table.title || {}), en: e.target.value } })}
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-900"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-black uppercase text-slate-400 mb-1 block">Gramaj Total Net</label>
+                    <input
+                      type="text"
+                      value={table.net_weight || ""}
+                      onChange={(e) => updateTable({ net_weight: e.target.value })}
+                      placeholder="ex: 30 g"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-black text-slate-900"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    value={table.servings_per_container?.ro || ""}
+                    onChange={(e) =>
+                      updateTable({
+                        servings_per_container: { ...(table.servings_per_container || {}), ro: e.target.value },
+                      })
+                    }
+                    placeholder="Porții RO (ex: 100+ inhalări)"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800"
+                  />
+                  <input
+                    type="text"
+                    value={table.servings_per_container?.en || ""}
+                    onChange={(e) =>
+                      updateTable({
+                        servings_per_container: { ...(table.servings_per_container || {}), en: e.target.value },
+                      })
+                    }
+                    placeholder="Servings EN (ex: 100+ hits)"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800"
+                  />
+                  <input
+                    type="text"
+                    value={table.serving_size?.ro || ""}
+                    onChange={(e) =>
+                      updateTable({ serving_size: { ...(table.serving_size || {}), ro: e.target.value } })
+                    }
+                    placeholder="Doză RO (ex: 1 inhalare scurtă)"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800"
+                  />
+                  <input
+                    type="text"
+                    value={table.serving_size?.en || ""}
+                    onChange={(e) =>
+                      updateTable({ serving_size: { ...(table.serving_size || {}), en: e.target.value } })
+                    }
+                    placeholder="Serving EN (ex: 1 quick sniff)"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800"
+                  />
+                </div>
+
+                <div className="space-y-2.5">
+                  {rows.map((row, idx) => (
+                    <div key={idx} className="p-3 bg-white border border-slate-200 rounded-xl space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-black uppercase text-slate-400">Ingredient #{idx + 1}</span>
+                        <button
+                          type="button"
+                          onClick={() => updateTable({ rows: rows.filter((_, i) => i !== idx) })}
+                          className="text-red-500 hover:text-red-700 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 size={12} /> Șterge
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                        <input
+                          type="text"
+                          value={row.name?.ro || ""}
+                          onChange={(e) => {
+                            const next = [...rows];
+                            next[idx] = { ...next[idx], name: { ...(next[idx].name || {}), ro: e.target.value } };
+                            updateTable({ rows: next });
+                          }}
+                          placeholder="Ingredient RO"
+                          className="sm:col-span-2 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900"
+                        />
+                        <input
+                          type="text"
+                          value={row.name?.en || ""}
+                          onChange={(e) => {
+                            const next = [...rows];
+                            next[idx] = { ...next[idx], name: { ...(next[idx].name || {}), en: e.target.value } };
+                            updateTable({ rows: next });
+                          }}
+                          placeholder="Ingredient EN"
+                          className="sm:col-span-2 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900"
+                        />
+                        <input
+                          type="text"
+                          value={row.amount || ""}
+                          onChange={(e) => {
+                            const next = [...rows];
+                            next[idx] = { ...next[idx], amount: e.target.value };
+                            updateTable({ rows: next });
+                          }}
+                          placeholder="Cantitate (ex: 22.5 g)"
+                          className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-black text-[#e32f8c]"
+                        />
+                        <input
+                          type="text"
+                          value={row.role?.ro || ""}
+                          onChange={(e) => {
+                            const next = [...rows];
+                            next[idx] = { ...next[idx], role: { ...(next[idx].role || {}), ro: e.target.value } };
+                            updateTable({ rows: next });
+                          }}
+                          placeholder="Rol / Efect RO"
+                          className="sm:col-span-3 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700"
+                        />
+                        <input
+                          type="text"
+                          value={row.role?.en || ""}
+                          onChange={(e) => {
+                            const next = [...rows];
+                            next[idx] = { ...next[idx], role: { ...(next[idx].role || {}), en: e.target.value } };
+                            updateTable({ rows: next });
+                          }}
+                          placeholder="Role / Function EN"
+                          className="sm:col-span-2 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <textarea
+                    rows={2}
+                    value={table.footnote?.ro || ""}
+                    onChange={(e) =>
+                      updateTable({ footnote: { ...(table.footnote || {}), ro: e.target.value } })
+                    }
+                    placeholder="Notă subsol / avertisment RO..."
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 resize-y"
+                  />
+                  <textarea
+                    rows={2}
+                    value={table.footnote?.en || ""}
+                    onChange={(e) =>
+                      updateTable({ footnote: { ...(table.footnote || {}), en: e.target.value } })
+                    }
+                    placeholder="Footnote / safety warning EN..."
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 resize-y"
+                  />
+                </div>
               </div>
             )}
           </div>

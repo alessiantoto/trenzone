@@ -1,7 +1,7 @@
 "use client";
 
 import type { Product } from "@/lib/api";
-import { CheckCircle2, Flame, Info, Layers, ShieldAlert, Sparkles, Target, Zap } from "lucide-react";
+import { CheckCircle2, Flame, FlaskConical, Info, Layers, ShieldAlert, Sparkles, Target, Zap } from "lucide-react";
 
 interface ProductDetailsSectionProps {
   product: Product;
@@ -11,6 +11,22 @@ interface ProductDetailsSectionProps {
 interface CustomDetailSection {
   title?: { ro?: string; en?: string } | string;
   body?: { ro?: string; en?: string } | string;
+}
+
+interface IngredientRow {
+  name?: { ro?: string; en?: string } | string;
+  amount?: string;
+  role?: { ro?: string; en?: string } | string;
+}
+
+interface ProductNutritionTable {
+  enabled?: boolean;
+  title?: { ro?: string; en?: string } | string;
+  net_weight?: string;
+  serving_size?: { ro?: string; en?: string } | string;
+  servings_per_container?: { ro?: string; en?: string } | string;
+  rows?: IngredientRow[];
+  footnote?: { ro?: string; en?: string } | string;
 }
 
 function resolveLocalizedText(value: unknown, locale: string): string {
@@ -105,13 +121,33 @@ export function ProductDetailsSection({ product, locale: rawLocale }: ProductDet
         .filter((sec) => sec.title && sec.body)
     : [];
 
+  const rawNutrition = specsSummary.nutrition_table as ProductNutritionTable | undefined;
+  const nutritionRows = Array.isArray(rawNutrition?.rows)
+    ? rawNutrition!.rows
+        .map((r) => ({
+          name: resolveLocalizedText(r?.name, locale),
+          amount: String(r?.amount || "").trim(),
+          role: resolveLocalizedText(r?.role, locale),
+        }))
+        .filter((r) => r.name)
+    : [];
+  const hasNutritionTable = rawNutrition?.enabled !== false && nutritionRows.length > 0;
+  const nutritionTitle =
+    resolveLocalizedText(rawNutrition?.title, locale) ||
+    (isRo ? "Tabel Ingrediente & Compoziție" : "Ingredients & Formula Facts");
+  const nutritionNetWeight = String(rawNutrition?.net_weight || "").trim();
+  const nutritionServings = resolveLocalizedText(rawNutrition?.servings_per_container, locale);
+  const nutritionServingSize = resolveLocalizedText(rawNutrition?.serving_size, locale);
+  const nutritionFootnote = resolveLocalizedText(rawNutrition?.footnote, locale);
+
   const hasAnyContent =
     Boolean(longDescription) ||
     advantages.length > 0 ||
     usageSigns.length > 0 ||
     Boolean(howToUse) ||
     parsedSpecs.length > 0 ||
-    customSections.length > 0;
+    customSections.length > 0 ||
+    hasNutritionTable;
 
   if (!hasAnyContent) return null;
 
@@ -253,6 +289,83 @@ export function ProductDetailsSection({ product, locale: rawLocale }: ProductDet
                 <p className="text-sm text-zinc-300 leading-relaxed whitespace-pre-line">{sec.body}</p>
               </div>
             ))}
+          </div>
+        )}
+
+        {/* Supplement / Ingredients Facts Table */}
+        {hasNutritionTable && (
+          <div className="rounded-3xl bg-zinc-950/90 border-2 border-[#e32f8c]/35 overflow-hidden shadow-[0_20px_50px_rgba(227,47,140,0.12)]">
+            <div className="px-5 sm:px-7 py-5 bg-gradient-to-r from-[#e32f8c]/15 via-zinc-900 to-zinc-950 border-b-4 border-white/85 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#e32f8c]/20 border border-[#e32f8c]/40 flex items-center justify-center shrink-0">
+                  <FlaskConical className="w-5 h-5 text-[#e32f8c]" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#e32f8c] block">
+                    {isRo ? "Informații Formulă" : "Supplement & Formula Facts"}
+                  </span>
+                  <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight text-white">
+                    {nutritionTitle}
+                  </h3>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {nutritionNetWeight && (
+                  <span className="px-3 py-1 rounded-full bg-white text-black text-xs font-black uppercase tracking-wider">
+                    {isRo ? `Cantitate totală: ${nutritionNetWeight}` : `Net Weight: ${nutritionNetWeight}`}
+                  </span>
+                )}
+                {nutritionServings && (
+                  <span className="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-zinc-200 text-xs font-bold">
+                    {nutritionServings}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {nutritionServingSize && (
+              <div className="px-5 sm:px-7 py-2.5 bg-white/[0.03] border-b border-white/10 text-xs text-zinc-300 flex items-center justify-between gap-2 flex-wrap">
+                <span className="font-bold uppercase tracking-wider text-zinc-400">
+                  {isRo ? "Mod / Porție per utilizare:" : "Serving Size:"}
+                </span>
+                <span className="font-bold text-white">{nutritionServingSize}</span>
+              </div>
+            )}
+
+            <div className="divide-y divide-white/10">
+              <div className="grid grid-cols-12 px-5 sm:px-7 py-2.5 bg-white/[0.02] text-[10px] font-black uppercase tracking-widest text-zinc-400">
+                <span className="col-span-6 sm:col-span-5">{isRo ? "Ingredient Activ" : "Active Component"}</span>
+                <span className="col-span-6 sm:col-span-3 text-right sm:text-left">{isRo ? "Cantitate" : "Amount"}</span>
+                <span className="hidden sm:block sm:col-span-4">{isRo ? "Rol / Efect" : "Function"}</span>
+              </div>
+              {nutritionRows.map((row, idx) => (
+                <div
+                  key={`${row.name}-${idx}`}
+                  className="grid grid-cols-12 items-start gap-y-1 px-5 sm:px-7 py-3.5 text-sm hover:bg-white/[0.02] transition-colors"
+                >
+                  <div className="col-span-7 sm:col-span-5 font-bold text-white pr-3">
+                    {row.name}
+                    {row.role && (
+                      <span className="block sm:hidden text-xs font-normal text-zinc-400 mt-0.5">
+                        {row.role}
+                      </span>
+                    )}
+                  </div>
+                  <div className="col-span-5 sm:col-span-3 font-black text-[#e32f8c] text-right sm:text-left tabular-nums">
+                    {row.amount || "—"}
+                  </div>
+                  <div className="hidden sm:block sm:col-span-4 text-xs text-zinc-300 leading-relaxed">
+                    {row.role || "—"}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {nutritionFootnote && (
+              <div className="px-5 sm:px-7 py-3 bg-white/[0.03] border-t-2 border-white/20 text-[11px] sm:text-xs text-zinc-400 leading-relaxed">
+                {nutritionFootnote}
+              </div>
+            )}
           </div>
         )}
 

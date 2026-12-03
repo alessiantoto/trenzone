@@ -14,8 +14,13 @@ import { extractReviewImages } from '@/lib/utils/reviews';
 
 function revalidateReviewCaches() {
   revalidateTag('reviews', 'max');
-  revalidatePath('/', 'layout');
+  revalidatePath('/ro', 'page');
+  revalidatePath('/en', 'page');
+  revalidatePath('/ro/product/[slug]', 'page');
+  revalidatePath('/en/product/[slug]', 'page');
   revalidatePath('/api/reviews');
+  revalidatePath('/api/reviews/ro');
+  revalidatePath('/api/reviews/en');
   revalidatePath('/ro/reviews', 'page');
   revalidatePath('/en/reviews', 'page');
   revalidatePath('/admin/reviews');

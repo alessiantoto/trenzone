@@ -431,7 +431,7 @@ export function CartSheet() {
 
   useEffect(() => {
     if (!isCartOpen) return;
-    const isStale = Date.now() - lastProductsFetchRef.current > 60_000;
+    const isStale = Date.now() - lastProductsFetchRef.current > 30 * 60_000;
     if (allProducts.length > 0 && !isStale) return;
     let mounted = true;
 

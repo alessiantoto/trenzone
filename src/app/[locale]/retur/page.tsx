@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useLocale } from 'next-intl';
 import { submitReturnRequest } from '@/app/actions/returns';
 import { CheckCircle, AlertCircle, ArrowLeft, RefreshCw, ShieldCheck, Clock, Loader2 } from 'lucide-react';
-import Link from 'next/link';
+import { Link } from '@/i18n/routing';
 
 export default function ReturPage() {
   const locale = useLocale();
@@ -101,8 +101,8 @@ export default function ReturPage() {
     }
   }
 
-  const homeHref = isEn ? '/en' : '/ro';
-  const returnPolicyHref = isEn ? '/en/politica-de-retur' : '/ro/politica-de-retur';
+  const homeHref = '/';
+  const returnPolicyHref = '/politica-de-retur';
 
   if (success) {
     return (

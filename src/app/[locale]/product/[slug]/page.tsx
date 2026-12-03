@@ -147,9 +147,13 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
   const { locale, slug } = await params;
   setRequestLocale(locale);
   
+  const product = await getProductBySlug(slug);
+  if (!product) {
+    redirect(`/${locale}/shop`);
+  }
+
   // Parallel fetch for speed (all 100% cached for 30 days via unstable_cache)
-  const [product, stats, t, tShop, allProducts, influencers, rawReviews, digitalVideoConfig] = await Promise.all([
-    getProductBySlug(slug),
+  const [stats, t, tShop, allProducts, influencers, rawReviews, digitalVideoConfig] = await Promise.all([
     getPublicReviewsStats(),
     getTranslations("Product"),
     getTranslations("Shop"),
@@ -159,10 +163,6 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
     getDigitalProgramsVideoConfig()
   ]);
   const initialReviews = formatPublicReviews(rawReviews, 40, locale);
-
-  if (!product) {
-    redirect(`/${locale}/shop`);
-  }
 
   const name = typeof product.name === 'object' ? product.name[locale] || product.name['ro'] : product.name;
   const numericPrice = getProductPrice(product.price, locale === 'ro' ? 'RON' : 'EUR');

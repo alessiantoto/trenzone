@@ -120,7 +120,7 @@ export async function deleteOrderAction(orderId: string) {
 
     try {
       revalidateTag('orders', 'max');
-      revalidateTag('global_settings', 'max');
+      // No global_settings tag invalidation here; deleting an order does not change public settings
       revalidatePath('/admin/orders');
       revalidatePath('/admin/fulfillment');
       revalidatePath('/admin/preorders');

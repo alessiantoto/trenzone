@@ -321,6 +321,8 @@ export async function purgeAllSiteCache(): Promise<{ success: boolean; cloudflar
   revalidatePath('/en/about', 'page');
   revalidatePath('/api/products');
   revalidatePath('/api/reviews');
+  revalidatePath('/api/reviews/ro');
+  revalidatePath('/api/reviews/en');
   revalidatePath('/api/exchange-rates');
   revalidatePath('/api/shipping-config');
   revalidatePath('/api/promo-config');

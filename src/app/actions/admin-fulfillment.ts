@@ -215,7 +215,7 @@ export async function updateFulfillmentSettings(partial: Partial<FulfillmentSett
   }
 
   try {
-    revalidateTag('global_settings', 'max');
+    // No global_settings tag invalidation here; fulfillment settings don't change public storefront layout
     revalidatePath('/admin/orders');
     revalidatePath('/admin/fulfillment');
     revalidatePath('/admin/settings');
@@ -2609,7 +2609,7 @@ export async function dispatchOrdersToFulfillment(options?: {
       }
 
       try {
-        revalidateTag('global_settings', 'max');
+        // No global_settings tag invalidation here; fulfillment settings don't change public storefront layout
         revalidatePath('/admin/orders');
         revalidatePath('/admin/fulfillment');
         revalidatePath('/admin/settings');

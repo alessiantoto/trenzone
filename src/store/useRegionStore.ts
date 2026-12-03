@@ -26,6 +26,20 @@ interface RegionState {
   convertFromRon: (amountRon: number, targetCurrency?: string) => number;
 }
 
+const detectCountryFast = (): string => {
+  if (typeof document !== "undefined") {
+    const match = document.cookie.match(/(?:^|;\s*)tz_geo_country=([A-Za-z]{2})/);
+    if (match?.[1]) return match[1].toUpperCase();
+  }
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz === "Europe/Bucharest") return "RO";
+  } catch {
+    // Ignore Intl errors in restricted environments
+  }
+  return "";
+};
+
 export const useRegionStore = create<RegionState>()(
   persist(
     (set, get) => ({
@@ -83,12 +97,7 @@ export const useRegionStore = create<RegionState>()(
           (document.documentElement.lang?.toLowerCase().startsWith("en") ||
             window.location.pathname.startsWith("/en"));
         try {
-          // Prefer free Edge-injected tz_geo_country cookie (0 external API calls, no 30k/mo ipapi limit)
-          let detectedCountry = "";
-          if (typeof document !== "undefined") {
-            const match = document.cookie.match(/(?:^|;\s*)tz_geo_country=([A-Za-z]{2})/);
-            if (match?.[1]) detectedCountry = match[1].toUpperCase();
-          }
+          let detectedCountry = detectCountryFast();
 
           let currencyFromApi = "";
           if (!detectedCountry) {
@@ -140,14 +149,11 @@ export const useRegionStore = create<RegionState>()(
       ensureCountryDetected: async () => {
         if (get().hasDetectedCountry) return;
         try {
-          if (typeof document !== "undefined") {
-            const match = document.cookie.match(/(?:^|;\s*)tz_geo_country=([A-Za-z]{2})/);
-            if (match?.[1]) {
-              const detectedCountry = match[1].toUpperCase();
-              set({ countryCode: detectedCountry, hasDetectedCountry: true });
-              useCheckoutStore.getState().setDetectedCountry(detectedCountry);
-              return;
-            }
+          const fastCountry = detectCountryFast();
+          if (fastCountry) {
+            set({ countryCode: fastCountry, hasDetectedCountry: true });
+            useCheckoutStore.getState().setDetectedCountry(fastCountry);
+            return;
           }
           const res = await fetch("https://ipapi.co/json/");
           const data = await res.json();

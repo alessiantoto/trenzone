@@ -4,29 +4,16 @@ import { sendReviewDiscountEmail, resend } from '@/lib/resend-service';
 import { rateLimiters, getClientIp, checkRateLimit } from '@/lib/ratelimit';
 import { getResendFromEmail, getSiteUrl } from '@/lib/site-config';
 
-import { getAllReviewsServer } from '@/app/actions/public-reviews';
-import { formatPublicReviews, sanitizeReviewImageUrl } from '@/lib/utils/reviews';
+import { buildPublicReviewsResponse } from '@/lib/reviews-response';
+import { sanitizeReviewImageUrl } from '@/lib/utils/reviews';
 import { upsertReviewTranslation } from '@/lib/review-i18n';
 
 // Cache public GET reviews for 30 days on Vercel/Cloudflare CDN (POST stays uncached; admin edits call revalidatePath/Clear Cache)
 export const revalidate = 2592000;
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    const locale = searchParams.get('locale') === 'en' ? 'en' : 'ro';
-    const rawReviews = await getAllReviewsServer();
-    const reviews = formatPublicReviews(rawReviews, 40, locale);
-
-    return NextResponse.json(
-      { reviews },
-      {
-        headers: {
-          'Cache-Control': 'public, max-age=300, s-maxage=2592000, stale-while-revalidate=2592000',
-          'CDN-Cache-Control': 'public, s-maxage=2592000',
-        },
-      }
-    );
+    return await buildPublicReviewsResponse('ro');
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

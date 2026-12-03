@@ -87,7 +87,8 @@ function ReviewSectionInner({
 
     async function fetchReviews() {
       try {
-        const res = await fetch(`/api/reviews?locale=${locale}`);
+        const safeLocale = locale === 'en' ? 'en' : 'ro';
+        const res = await fetch(`/api/reviews/${safeLocale}`);
         const data = await res.json();
         if (data.reviews) {
           setReviews(mapClientReviews(data.reviews, locale));

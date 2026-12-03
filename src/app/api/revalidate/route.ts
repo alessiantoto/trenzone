@@ -33,6 +33,8 @@ export async function GET(request: Request) {
   revalidatePath('/', 'layout');
   revalidatePath('/api/products');
   revalidatePath('/api/reviews');
+  revalidatePath('/api/reviews/ro');
+  revalidatePath('/api/reviews/en');
   revalidatePath('/api/sameday/lockers');
   revalidatePath('/sitemap.xml');
   return new Response('All caches cleared successfully', {

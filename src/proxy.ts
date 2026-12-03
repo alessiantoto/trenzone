@@ -27,10 +27,7 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith('/.well-known') ||
     pathname === '/icon' ||
     pathname.startsWith('/icon') ||
-    ((pathname.startsWith('/ro/') || pathname.startsWith('/en/')) &&
-     (request.headers.has('next-router-prefetch') ||
-      request.headers.get('purpose') === 'prefetch' ||
-      request.nextUrl.searchParams.has('_rsc')))
+    /^\/(?:ro|en)(?:\/(?!admin(?:\/|$)).*)?$/.test(pathname)
   ) {
     const cleanHeaders = new Headers(request.headers);
     if (pathname.startsWith('/admin')) {
@@ -120,12 +117,12 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Exclude API, _next, static media folders, and files with extensions so Middleware isn't invoked on static assets
-  // Exclude next-router-prefetch and purpose: prefetch so Next.js client link hover/viewport prefetching is served
-  // directly by Vercel Edge CDN without firing a Serverless Function invocation.
+  // Exclude API, _next, static media folders, files with extensions, and already-localized storefront pages
+  // (/ro, /ro/*, /en, /en/* excluding /admin) so Edge Middleware isn't invoked on every public storefront request.
+  // Exclude next-router-prefetch and purpose: prefetch so Next.js client prefetching never fires a Function invocation.
   matcher: [
     {
-      source: '/((?!api|_next|images|videos|fonts|supabase-proxy|favicon\\.ico|icon|robots\\.txt|sitemap\\.xml|.*\\..*).*)',
+      source: '/((?!api|_next|images|videos|fonts|supabase-proxy|favicon\\.ico|icon|robots\\.txt|sitemap\\.xml|ro(?:/(?!admin).*)?$|en(?:/(?!admin).*)?$|.*\\..*).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

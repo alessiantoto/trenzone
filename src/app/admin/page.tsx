@@ -184,7 +184,7 @@ export default function AdminDashboard() {
     };
   }, [isCurrencyDropdownOpen, isDatePickerOpen]);
 
-  const [autoRefresh, setAutoRefresh] = useState(true);
+  const [autoRefresh, setAutoRefresh] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<Date>(new Date());
 
@@ -319,7 +319,7 @@ export default function AdminDashboard() {
       if (mounted && autoRefresh && (typeof document === 'undefined' || !document.hidden)) {
         fetchData(true);
       }
-    }, 60000);
+    }, 300000);
 
     return () => {
       mounted = false;

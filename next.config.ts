@@ -213,6 +213,19 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      ...['favicon.ico', 'favicon.png', 'apple-touch-icon.png', 'og-image.png', 'manifest.json'].map((file) => ({
+        source: `/${file}`,
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=2592000, s-maxage=31536000, stale-while-revalidate=86400',
+          },
+          {
+            key: 'CDN-Cache-Control',
+            value: 'public, max-age=31536000',
+          },
+        ],
+      })),
     ];
   },
 };

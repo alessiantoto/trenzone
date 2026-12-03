@@ -1,10 +1,6 @@
-import { defineRouting } from 'next-intl/routing';
 import { createNavigation } from 'next-intl/navigation';
- 
-export const routing = defineRouting({
-  locales: ['ro', 'en'],
-  defaultLocale: 'ro',
-  localePrefix: 'always'
-});
- 
-export const { Link, redirect, usePathname, useRouter, getPathname } = createNavigation(routing);
+import { routing } from './routing-config';
+
+export { routing };
+export { Link } from './PrefetchDisabledLink';
+export const { redirect, usePathname, useRouter, getPathname } = createNavigation(routing);

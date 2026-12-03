@@ -88,20 +88,15 @@ export function LegalGuaranteeNotice({
                   className="relative w-full max-w-2xl bg-zinc-950 border border-white/15 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] text-white"
                 >
                   {/* Top Bar */}
-                  <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-white/10">
-                    <div className="flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-[#e32f8c] shrink-0" />
-                      <span className="text-xs sm:text-sm font-black uppercase tracking-wider text-white">
-                        {isEn
-                          ? "EU Legal Guarantee Notice"
-                          : "Notificare Armonizată — Garanția Legală"}
-                      </span>
-                    </div>
+                  <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-white/10">
+                    <span className="text-xs sm:text-sm font-black uppercase tracking-wider text-white">
+                      {isEn ? "Legal Guarantee" : "Garanția Legală"}
+                    </span>
                     <button
                       type="button"
                       onClick={() => setIsOpen(false)}
                       aria-label={isEn ? "Close" : "Închide"}
-                      className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                      className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-zinc-400 hover:text-white transition-colors cursor-pointer shrink-0"
                     >
                       <X className="w-4 h-4" />
                     </button>

@@ -202,42 +202,10 @@ export function TrenZoneAssistant() {
   }, [isOpen, isHidden]);
 
   const [showTrigger, setShowTrigger] = useState(false);
-  const [pastHero, setPastHero] = useState(false);
-  const [footerVisible, setFooterVisible] = useState(false);
 
   useEffect(() => {
-    // Show after a short delay
-    const timer = setTimeout(() => setShowTrigger(true), 1500);
-
-    // Hide when hero is fully visible (scroll < 80vh), show when scrolled past it
-    const handleScroll = () => {
-      const vh = window.innerHeight;
-      if (window.scrollY > vh * 0.8) {
-        setPastHero(true);
-      } else if (window.scrollY < vh * 0.7) {
-        setPastHero(false);
-      }
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-
-    // Hide when footer is visible
-    const footer = document.querySelector('footer');
-    let observer: IntersectionObserver | null = null;
-    if (footer) {
-      observer = new IntersectionObserver(
-        ([entry]) => setFooterVisible(entry.isIntersecting),
-        { threshold: 0.05 }
-      );
-      observer.observe(footer);
-    }
-
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('scroll', handleScroll);
-      observer?.disconnect();
-    };
+    const timer = setTimeout(() => setShowTrigger(true), 350);
+    return () => clearTimeout(timer);
   }, []);
 
   if (isHidden) return null;
@@ -249,19 +217,19 @@ export function TrenZoneAssistant() {
           <motion.button
             key="chat-trigger"
             type="button"
-            initial={{ opacity: 0, x: 24 }}
+            initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 24 }}
-            transition={{ type: "spring", stiffness: 320, damping: 26, mass: 0.8 }}
+            exit={{ opacity: 0, x: 20 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             style={{ willChange: "transform, opacity" }}
             onClick={() => setIsOpen(true)}
-            className="fixed right-0 top-[56%] -translate-y-1/2 z-40 group flex flex-col items-center gap-1.5 px-1.5 sm:px-2 py-3 sm:py-3.5 rounded-l-xl bg-zinc-950/90 hover:bg-[#e32f8c] backdrop-blur-md border border-r-0 border-[#e32f8c]/45 hover:border-[#e32f8c] shadow-[0_8px_28px_rgba(0,0,0,0.65)] transition-colors duration-200 cursor-pointer select-none"
+            className="fixed right-0 top-[56%] -translate-y-1/2 z-40 group flex flex-col items-center gap-2 px-2.5 sm:px-3 py-4 sm:py-5 rounded-l-2xl bg-zinc-950/95 hover:bg-[#e32f8c] border border-r-0 border-[#e32f8c]/55 hover:border-[#e32f8c] shadow-[0_8px_24px_rgba(0,0,0,0.6)] transition-colors duration-150 cursor-pointer select-none touch-manipulation"
             aria-label={isRo ? "Deschide Întrebările Frecvente" : "Open FAQs"}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#e32f8c] group-hover:bg-black transition-colors" />
-            <MessageSquare className="w-3.5 h-3.5 text-[#e32f8c] group-hover:text-black transition-colors shrink-0" />
+            <span className="w-2 h-2 rounded-full bg-[#e32f8c] group-hover:bg-black transition-colors" />
+            <MessageSquare className="w-4 h-4 text-[#e32f8c] group-hover:text-black transition-colors shrink-0" />
             <span
-              className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-[0.18em] text-white group-hover:text-black transition-colors leading-none"
+              className="text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-white group-hover:text-black transition-colors leading-none"
               style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
             >
               {isRo ? "Întrebări" : "Questions"}
@@ -273,30 +241,39 @@ export function TrenZoneAssistant() {
       <AnimatePresence>
         {isOpen && (
           <>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsOpen(false)} className="fixed inset-0 bg-black/60 backdrop-blur-md z-[110]" />
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              style={{ willChange: "opacity" }}
+              onClick={() => setIsOpen(false)}
+              className="fixed inset-0 bg-black/75 z-[110]"
+            />
 
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="fixed bottom-2 sm:bottom-6 right-0 sm:right-6 z-[120] w-full sm:w-[440px] max-h-[90dvh] flex flex-col bg-zinc-950 text-white rounded-[2.5rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)] border border-white/10 mx-auto sm:mx-0 overflow-hidden"
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 18 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              style={{ willChange: "transform, opacity" }}
+              className="fixed bottom-2 sm:bottom-6 right-0 sm:right-6 z-[120] w-full sm:w-[440px] max-h-[88dvh] flex flex-col bg-zinc-950 text-white rounded-3xl sm:rounded-[2rem] shadow-2xl border border-white/12 mx-auto sm:mx-0 overflow-hidden"
             >
               {/* Drag Handle for Mobile UX */}
-              <div className="absolute top-3 left-1/2 -translate-x-1/2 w-12 h-1 bg-white/10 rounded-full sm:hidden" />
+              <div className="absolute top-3 left-1/2 -translate-x-1/2 w-12 h-1 bg-white/15 rounded-full sm:hidden" />
 
               <button 
                 onClick={() => setIsOpen(false)} 
-                className="absolute top-4 right-4 w-12 h-12 flex items-center justify-center bg-white/10 hover:bg-white/20 backdrop-blur-xl text-white rounded-full transition-all z-[80] shadow-2xl border border-white/10 active:scale-90"
+                className="absolute top-4 right-4 w-11 h-11 flex items-center justify-center bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors z-[80] border border-white/10 active:scale-95 cursor-pointer"
                 aria-label={isRo ? "Închide asistentul" : "Close assistant"}
               >
-                <X className="w-6 h-6" />
+                <X className="w-5 h-5" />
               </button>
 
               <div className="relative flex-1 p-6 sm:p-8 pt-12 sm:pt-14 overflow-y-auto" ref={scrollRef}>
 
                       {step === "welcome" && (
-                        <motion.div key="welcome" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="text-center space-y-6">
+                        <div className="text-center space-y-6 animate-in fade-in duration-150">
                           <div className="w-16 h-16 bg-[#e32f8c]/10 rounded-2xl flex items-center justify-center mx-auto border border-[#e32f8c]/20">
                             <MessageSquare className="w-8 h-8 text-[#e32f8c]" />
                           </div>
@@ -332,11 +309,11 @@ export function TrenZoneAssistant() {
                               <MessageSquare className="w-4 h-4" /> {isRo ? "VREAU SĂ PUN O ÎNTREBARE PE WHATSAPP" : "ASK A QUESTION ON WHATSAPP"}
                             </a>
                           </div>
-                        </motion.div>
+                        </div>
                       )}
 
                       {step === "faq_answer" && activeFaq && (
-                        <motion.div key="faq_answer" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-4">
+                        <div className="space-y-4 animate-in fade-in duration-150">
                           <div className="space-y-1.5 text-left">
                             <span className="text-[10px] font-black text-[#e32f8c] uppercase tracking-[0.25em]">
                               {isRo ? "RĂSPUNS RAPID" : "QUICK ANSWER"}
@@ -382,7 +359,7 @@ export function TrenZoneAssistant() {
                               {isRo ? "VEZI MAGAZINUL →" : "VISIT SHOP →"}
                             </Link>
                           </div>
-                        </motion.div>
+                        </div>
                       )}
 
               </div>

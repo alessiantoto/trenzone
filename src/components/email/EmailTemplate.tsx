@@ -513,7 +513,7 @@ export const EmailTemplate: React.FC<Readonly<EmailTemplateProps>> = ({
         textAlign: 'center',
       }}>
         <a
-          href={isEn ? 'https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_en.htm' : 'https://europa.eu/youreurope/garantii'}
+          href={isEn ? 'https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm' : 'https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_ro.htm'}
           target="_blank"
           rel="noopener noreferrer"
           style={{

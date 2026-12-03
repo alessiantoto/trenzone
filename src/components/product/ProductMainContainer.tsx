@@ -1071,16 +1071,17 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
                     ? sw.trim()
                     : '';
               if (!swText) return null;
+              const firstLine = swText.split('\n')[0]?.replace(/^[•\-\*]\s*/, '').trim();
+              if (!firstLine) return null;
               return (
-                <div className="mt-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.04] px-3.5 py-2.5 space-y-1">
-                  <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-amber-400">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    <span>{lang === 'ro' ? 'Avertismente Legale & Siguranță' : 'Legal & Safety Warnings'}</span>
-                  </div>
-                  <p className="text-[11px] text-zinc-300 leading-relaxed whitespace-pre-line">
-                    {swText}
-                  </p>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setOpenDetailKey(openDetailKey === 'safety' ? null : 'safety')}
+                  className="mt-2.5 w-full flex items-center gap-2 text-left text-[11px] text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer"
+                >
+                  <AlertCircle className="w-3.5 h-3.5 text-amber-400/90 shrink-0" />
+                  <span className="truncate">{firstLine}</span>
+                </button>
               );
             })()}
 
@@ -1132,6 +1133,14 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
                     .filter((sec: any) => sec.title && sec.text)
                 : [];
 
+              const safetyRaw = resolveTxt(specsSummary.safety_warnings);
+              const safetyBullets = safetyRaw
+                ? safetyRaw
+                    .split('\n')
+                    .map((line) => line.replace(/^[•\-\*]\s*/, '').trim())
+                    .filter(Boolean)
+                : [];
+
               const sections: Array<{ key: string; title: string; bullets?: string[]; text?: string }> = [];
               if (advList.length > 0) {
                 sections.push({
@@ -1146,6 +1155,13 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
                   title: lang === 'ro' ? 'Mod de utilizare & recomandări' : 'How to use & recommendations',
                   ...(howToUse ? { text: howToUse } : {}),
                   ...(usageList.length > 0 ? { bullets: usageList } : {}),
+                });
+              }
+              if (safetyBullets.length > 0) {
+                sections.push({
+                  key: 'safety',
+                  title: lang === 'ro' ? 'Avertismente legale & siguranță' : 'Legal & safety warnings',
+                  bullets: safetyBullets,
                 });
               }
               if (specParts.length > 0) {

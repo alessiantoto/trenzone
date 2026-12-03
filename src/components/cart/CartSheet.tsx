@@ -435,7 +435,7 @@ export function CartSheet() {
     if (allProducts.length > 0 && !isStale) return;
     let mounted = true;
 
-    fetch("/api/products")
+    fetch("/api/products?v=3")
       .then((res) => res.json())
       .then((data) => {
         if (mounted && data.success) {

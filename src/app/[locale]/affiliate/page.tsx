@@ -479,7 +479,7 @@ function EarningsCalculator() {
     fetchExchangeRates();
 
     let cancelled = false;
-    fetch('/api/products')
+    fetch('/api/products?v=3')
       .then((r) => (r.ok ? r.json() : null))
       .then((json: { products?: CalculatorProduct[] } | null) => {
         if (cancelled || !json?.products?.length) return;

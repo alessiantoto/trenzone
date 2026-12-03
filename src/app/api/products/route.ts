@@ -11,8 +11,8 @@ export async function GET() {
       { success: true, products },
       {
         headers: {
-          'Cache-Control': 'public, max-age=60, s-maxage=2592000, stale-while-revalidate=2592000',
-          'CDN-Cache-Control': 'public, s-maxage=2592000',
+          'Cache-Control': 'public, max-age=60, s-maxage=120, stale-while-revalidate=300',
+          'CDN-Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
         },
       }
     );

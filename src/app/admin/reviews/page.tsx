@@ -143,7 +143,7 @@ export default function ReviewsPage() {
       const json = await res.json();
       setReviews(json.data || []);
       
-      const productsRes = await fetch('/api/products');
+      const productsRes = await fetch('/api/products?v=3', { cache: 'no-store' });
       const productsJson = await productsRes.json();
       const fetchedProducts = productsJson.products || [];
       setProducts(fetchedProducts);

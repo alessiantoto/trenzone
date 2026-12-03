@@ -1213,7 +1213,7 @@ export default function CheckoutForm({
         }
       })
       .catch(() => {});
-    fetch("/api/products")
+    fetch("/api/products?v=3")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (active && Array.isArray(data?.products)) {

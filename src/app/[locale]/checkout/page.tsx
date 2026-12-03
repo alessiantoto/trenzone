@@ -121,7 +121,7 @@ export default function CheckoutPage() {
   // Sync persisted cart items against live catalog stock_status/prices on checkout mount
   useEffect(() => {
     let active = true;
-    fetch("/api/products")
+    fetch("/api/products?v=3")
       .then((res) => res.json())
       .then((data) => {
         if (active && data?.success && Array.isArray(data.products)) {

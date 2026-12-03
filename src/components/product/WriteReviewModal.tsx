@@ -67,7 +67,7 @@ export function WriteReviewModal({ isOpen, onClose, locale, product }: WriteRevi
   useEffect(() => {
     async function loadProducts() {
       try {
-        const res = await fetch('/api/products');
+        const res = await fetch('/api/products?v=3');
         const data = await res.json();
         if (data.success && data.products?.length > 0) {
           const wraps = data.products.filter((p: any) => 

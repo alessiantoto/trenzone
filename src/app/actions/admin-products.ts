@@ -24,7 +24,9 @@ async function purgeCloudflareProductUrls(slug?: string | null): Promise<void> {
 
   const files = [
     'https://www.trenzone.fit/api/products',
+    'https://www.trenzone.fit/api/products?v=3',
     'https://trenzone.fit/api/products',
+    'https://trenzone.fit/api/products?v=3',
     'https://www.trenzone.fit/ro',
     'https://www.trenzone.fit/en',
     'https://www.trenzone.fit/ro/shop',

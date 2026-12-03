@@ -226,7 +226,6 @@ export function TrenZoneAssistant() {
             className="fixed right-0 top-[56%] -translate-y-1/2 z-40 group flex flex-col items-center gap-2 px-2.5 sm:px-3 py-4 sm:py-5 rounded-l-2xl bg-zinc-950/95 hover:bg-[#e32f8c] border border-r-0 border-[#e32f8c]/55 hover:border-[#e32f8c] shadow-[0_8px_24px_rgba(0,0,0,0.6)] transition-colors duration-150 cursor-pointer select-none touch-manipulation"
             aria-label={isRo ? "Deschide Întrebările Frecvente" : "Open FAQs"}
           >
-            <span className="w-2 h-2 rounded-full bg-[#e32f8c] group-hover:bg-black transition-colors" />
             <MessageSquare className="w-4 h-4 text-[#e32f8c] group-hover:text-black transition-colors shrink-0" />
             <span
               className="text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-white group-hover:text-black transition-colors leading-none"

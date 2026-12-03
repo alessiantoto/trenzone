@@ -42,7 +42,7 @@ const LOCAL_PRODUCT_IMAGES = new Set([
   'shirt_beast.webp',
   'shirt_soldier_of_god.webp',
   'shirt_pain_creates_men.webp',
-  'smelling_salts.webp',
+  'smelling_salts_v2.webp',
 ]);
 
 const LEGACY_PRODUCT_IMAGE_MAP: Record<string, string> = {
@@ -66,6 +66,7 @@ const LEGACY_PRODUCT_IMAGE_MAP: Record<string, string> = {
   'trenzone_tshirt_default.webp': 'shirt_stay_hard.webp',
   'program_complete_bundle.webp': 'program_complete_trio_v2.webp',
   'program_complete_3_bundle.webp': 'program_complete_trio_v2.webp',
+  'smelling_salts.webp': 'smelling_salts_v2.webp',
 };
 
 const normalizeProductImageUrl = (url: any): string => {
@@ -614,25 +615,21 @@ const sortProductsCanonical = (list: Product[]): Product[] => {
 
 const getCachedProducts = unstable_cache(
   async (): Promise<Product[]> => {
-    try {
-      const { data, error } = await supabaseAdmin
-        .from('products')
-        .select(PUBLIC_PRODUCT_COLUMNS)
-        .eq('is_active', true)
-        .order('created_at', { ascending: false })
-        .limit(100);
+    const { data, error } = await supabaseAdmin
+      .from('products')
+      .select(PUBLIC_PRODUCT_COLUMNS)
+      .eq('is_active', true)
+      .order('created_at', { ascending: false })
+      .limit(100);
 
-      if (error || !data || data.length === 0) {
-        return sortProductsCanonical(FALLBACK_TRENZONE_PRODUCTS);
-      }
-
-      const mapped = mergeWithDigitalPrograms((data || []).map((p) => mapProduct(p, true)), true);
-      return mapped.length > 0 ? sortProductsCanonical(mapped) : sortProductsCanonical(FALLBACK_TRENZONE_PRODUCTS);
-    } catch {
-      return sortProductsCanonical(FALLBACK_TRENZONE_PRODUCTS);
+    if (error || !data || data.length === 0) {
+      throw new Error(error?.message || 'Empty products list from Supabase');
     }
+
+    const mapped = mergeWithDigitalPrograms((data || []).map((p) => mapProduct(p, true)), true);
+    return mapped.length > 0 ? sortProductsCanonical(mapped) : sortProductsCanonical(FALLBACK_TRENZONE_PRODUCTS);
   },
-  ['public-products-list-v27'],
+  ['public-products-list-v29'],
   {
     revalidate: 2592000, // 30 days cache — purged on admin edit or manual cache clear
     tags: ['products']
@@ -640,7 +637,11 @@ const getCachedProducts = unstable_cache(
 );
 
 export async function getProductsServer(): Promise<Product[]> {
-  return getCachedProducts();
+  try {
+    return await getCachedProducts();
+  } catch {
+    return sortProductsCanonical(FALLBACK_TRENZONE_PRODUCTS);
+  }
 }
 
 export async function getAdminProductsServer(): Promise<Product[]> {
@@ -668,25 +669,23 @@ export async function getAdminProductsServer(): Promise<Product[]> {
 const getCachedProductBySlug = unstable_cache(
   async (slug: string): Promise<Product | null> => {
     const decodedSlug = decodeURIComponent(slug);
-    try {
-      const { data, error } = await supabaseAdmin
-        .from('products')
-        .select(PUBLIC_PRODUCT_COLUMNS)
-        .eq('slug', decodedSlug)
-        .maybeSingle();
+    const { data, error } = await supabaseAdmin
+      .from('products')
+      .select(PUBLIC_PRODUCT_COLUMNS)
+      .eq('slug', decodedSlug)
+      .maybeSingle();
 
-      if (error || !data) {
-        const fallback = FALLBACK_TRENZONE_PRODUCTS.find(p => p.slug === decodedSlug || p.slug.includes(decodedSlug) || decodedSlug.includes(p.slug));
-        return fallback ? sortProductsCanonical([fallback])[0] : null;
-      }
-
-      return mapProduct(data, true);
-    } catch {
+    if (error) {
+      throw new Error(error.message);
+    }
+    if (!data) {
       const fallback = FALLBACK_TRENZONE_PRODUCTS.find(p => p.slug === decodedSlug || p.slug.includes(decodedSlug) || decodedSlug.includes(p.slug));
       return fallback ? sortProductsCanonical([fallback])[0] : null;
     }
+
+    return mapProduct(data, true);
   },
-  ['product-by-slug-v25'],
+  ['product-by-slug-v27'],
   {
     revalidate: 2592000, // 30 days cache — purged on admin edit or manual cache clear
     tags: ['products']
@@ -694,7 +693,13 @@ const getCachedProductBySlug = unstable_cache(
 );
 
 export async function getProductBySlugServer(slug: string): Promise<Product | null> {
-  return getCachedProductBySlug(slug);
+  try {
+    return await getCachedProductBySlug(slug);
+  } catch {
+    const decodedSlug = decodeURIComponent(slug);
+    const fallback = FALLBACK_TRENZONE_PRODUCTS.find(p => p.slug === decodedSlug || p.slug.includes(decodedSlug) || decodedSlug.includes(p.slug));
+    return fallback ? sortProductsCanonical([fallback])[0] : null;
+  }
 }
 
 const LOCAL_TEST_INFLUENCERS: InfluencerVideo[] = [

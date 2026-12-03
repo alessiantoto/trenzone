@@ -17,6 +17,7 @@ import { StarRating } from "@/components/ui/StarRating";
 import { ProductExpressCheckout } from "@/components/checkout/ProductExpressCheckout";
 import { isDigitalProgramItem } from "@/lib/programs";
 import { getResolvedProductHighlights, getSizeGuideKind, type HighlightIconKey } from "@/lib/product-features";
+import { LegalGuaranteeNotice } from "@/components/ui/LegalGuaranteeNotice";
 
 function renderHighlightIcon(key: HighlightIconKey) {
   const cls = "w-4 h-4 text-[#e32f8c] mb-1.5";
@@ -1199,6 +1200,10 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
                 </div>
               );
             })()}
+
+            <div className="mt-4">
+              <LegalGuaranteeNotice variant="dark" className="w-full" />
+            </div>
 
           </div>
         </div>

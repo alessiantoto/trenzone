@@ -25,6 +25,7 @@ import Image from "next/image";
 import { trackCheckoutSession } from "@/app/actions/checkout-tracking";
 import { getSingleFlavorImage } from "@/lib/product-images";
 import { SamedayLockerSelector } from "./SamedayLockerSelector";
+import { LegalGuaranteeNotice } from "@/components/ui/LegalGuaranteeNotice";
 import { cn } from "@/lib/utils";
 import { calculateOrderTotal, CartItem, getEffectiveItemWeight, getFreeShippingThreshold } from "@/lib/cart-calculations";
 import { useShippingConfig } from "@/lib/use-shipping-config";
@@ -2905,6 +2906,10 @@ export default function CheckoutForm({
                 )}
               </AnimatePresence>
               
+              <div className="w-full flex justify-center mb-4">
+                <LegalGuaranteeNotice variant="light" />
+              </div>
+
               <div className="flex gap-4">
                 <button
                   type="button"

@@ -502,6 +502,45 @@ export const EmailTemplate: React.FC<Readonly<EmailTemplateProps>> = ({
             </table>
           </div>
         ))}
+
+      {/* ═══ EU Legal Guarantee Notice (Harmonised) ═══ */}
+      <div style={{
+        margin: '28px 20px 32px 20px',
+        padding: '18px 20px',
+        backgroundColor: '#fafafa',
+        border: '1px solid #eaeaea',
+        borderRadius: '10px',
+        textAlign: 'center',
+      }}>
+        <a
+          href={isEn ? 'https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_en.htm' : 'https://europa.eu/youreurope/garantii'}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: 'inline-block',
+            color: '#111111',
+            fontSize: '12px',
+            fontWeight: '800',
+            textTransform: 'uppercase',
+            letterSpacing: '0.6px',
+            textDecoration: 'underline',
+          }}
+        >
+          {isEn
+            ? 'Your legal guarantee rights (EU Consumer Protection)'
+            : 'Drepturile tale privind garanția legală (UE)'}
+        </a>
+        <p style={{
+          margin: '6px 0 0 0',
+          fontSize: '11px',
+          color: '#666666',
+          lineHeight: '1.5',
+        }}>
+          {isEn
+            ? 'Information on the statutory 2-year EU legal guarantee of conformity via the official European Union portal.'
+            : 'Informații despre garanția legală minimă de 2 ani pentru bunurile vândute în UE pe portalul oficial Europa.eu.'}
+        </p>
+      </div>
     </BaseEmailLayout>
   );
 };

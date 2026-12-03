@@ -12,6 +12,7 @@ import { subscribeToNewsletter } from "@/app/actions/newsletter";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { getCdnUrl } from '@/lib/utils/cdn';
+import { LegalGuaranteeNotice } from '@/components/ui/LegalGuaranteeNotice';
 
 export function Footer() {
   const t = useTranslations("Footer");
@@ -336,43 +337,46 @@ export function Footer() {
                  </p>
                </div>
                
-               {/* Compliance Logos (ANPC SAL & SOL — strictly for Romanian locale) */}
-               {locale === 'ro' && (
-                 <div className="flex flex-wrap items-center justify-center gap-4">
-                    <a 
-                      href="https://reclamatiisal.anpc.ro" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="hover:opacity-85 transition-opacity outline-none"
-                      style={{ WebkitTapHighlightColor: 'transparent' } as any}
-                      title="Soluționarea Alternativă a Litigiilor - ANPC"
-                    >
-                      <Image 
-                        src="/images/compliance/anpc-sal.png" 
-                        alt="SAL - Soluționarea Alternativă a Litigiilor" 
-                        width={180} 
-                        height={48} 
-                        className="h-10 md:h-12 w-auto object-contain rounded-lg shadow-sm"
-                      />
-                    </a>
-                    <a 
-                      href="https://consumer-redress.ec.europa.eu/index_ro" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="hover:opacity-85 transition-opacity outline-none"
-                      style={{ WebkitTapHighlightColor: 'transparent' } as any}
-                      title="Soluționarea Online a Litigiilor - Comisia Europeană"
-                    >
-                      <Image 
-                        src="/images/compliance/anpc-sol.png" 
-                        alt="SOL - Soluționarea Online a Litigiilor" 
-                        width={180} 
-                        height={48} 
-                        className="h-10 md:h-12 w-auto object-contain rounded-lg shadow-sm"
-                      />
-                    </a>
-                 </div>
-               )}
+                {/* Compliance Logos (ANPC SAL & SOL — Romanian locale + EU Legal Guarantee Notice) */}
+                <div className="flex flex-wrap items-center justify-center gap-4">
+                  {locale === 'ro' && (
+                    <>
+                      <a 
+                        href="https://reclamatiisal.anpc.ro" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="hover:opacity-85 transition-opacity outline-none"
+                        style={{ WebkitTapHighlightColor: 'transparent' } as any}
+                        title="Soluționarea Alternativă a Litigiilor - ANPC"
+                      >
+                        <Image 
+                          src="/images/compliance/anpc-sal.png" 
+                          alt="SAL - Soluționarea Alternativă a Litigiilor" 
+                          width={180} 
+                          height={48} 
+                          className="h-10 md:h-12 w-auto object-contain rounded-lg shadow-sm"
+                        />
+                      </a>
+                      <a 
+                        href="https://consumer-redress.ec.europa.eu/index_ro" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="hover:opacity-85 transition-opacity outline-none"
+                        style={{ WebkitTapHighlightColor: 'transparent' } as any}
+                        title="Soluționarea Online a Litigiilor - Comisia Europeană"
+                      >
+                        <Image 
+                          src="/images/compliance/anpc-sol.png" 
+                          alt="SOL - Soluționarea Online a Litigiilor" 
+                          width={180} 
+                          height={48} 
+                          className="h-10 md:h-12 w-auto object-contain rounded-lg shadow-sm"
+                        />
+                      </a>
+                    </>
+                  )}
+                  <LegalGuaranteeNotice variant="dark" />
+                </div>
             </div>
             
             <div className="flex items-center gap-4 uppercase tracking-[0.2em] font-black">

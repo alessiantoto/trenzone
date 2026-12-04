@@ -143,18 +143,14 @@ const ExpressCheckoutInner = ({
     const shippingLabel = calc.shippingCost === 0
       ? (locale === 'ro' ? 'Livrare gratuită' : 'Free shipping')
       : (country === 'RO'
-        ? (locale === 'ro' ? 'Sameday Standard (1-3 Zile)' : 'Sameday Standard (1-3 Days)')
-        : (locale === 'ro' ? 'Livrare Standard / Internațională' : 'Standard International Shipping'));
+        ? (locale === 'ro' ? 'Livrare Standard' : 'Standard Delivery')
+        : (locale === 'ro' ? 'Livrare Standard' : 'Standard Delivery'));
 
     const shippingRates = [
       {
         id: 'standard-shipping',
         displayName: shippingLabel,
         amount: calc.shippingCost,
-        deliveryEstimate: {
-          minimum: { unit: 'day' as const, value: 1 },
-          maximum: { unit: 'day' as const, value: 3 },
-        },
       }
     ];
 

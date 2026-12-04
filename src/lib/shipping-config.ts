@@ -56,67 +56,67 @@ export function isEuCustomsCountry(countryCode?: string | null): boolean {
 export const COUNTRY_SERVICES: Record<string, { hd: ShippingService[]; pudo: ShippingService[] }> = {
   RO: {
     hd: [
-      { id: '7', name: 'Sameday / Curier Standard (1-2 Zile)', type: 'hd', provider: 'sameday' },
+      { id: '7', name: 'Sameday / Curier Standard', type: 'hd', provider: 'sameday' },
     ],
     pudo: [
       { id: '15', name: 'Sameday Easybox', type: 'pudo', provider: 'sameday' },
     ],
   },
-  AT: { hd: [{ id: '6830', name: 'Curier Rapid / DPD (4-5 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  BE: { hd: [{ id: '4832', name: 'Curier Internațional (4-5 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  BG: { hd: [{ id: '4015', name: 'Curier Rapid / Speedy (3-4 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  HR: { hd: [{ id: '4634', name: 'Curier Rapid (3-4 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  CY: { hd: [{ id: 'tce-eur', name: 'TCE Worldwide (5-10 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  CZ: { hd: [{ id: '106', name: 'Curier Rapid (3-4 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  DK: { hd: [{ id: 'tce-dk', name: 'TCE Worldwide (4-5 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  EE: { hd: [{ id: '5060', name: 'Curier Rapid / Omniva (4-6 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  FI: { hd: [{ id: '4830', name: 'Curier Rapid / PostNord (5-7 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  FR: { hd: [{ id: '16080', name: 'Curier Rapid (4-6 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  DE: { hd: [{ id: '6373', name: 'Curier Rapid (4-5 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  GR: { hd: [{ id: '27954', name: 'Curier Rapid (5-7 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  HU: { hd: [{ id: '3828', name: 'Curier Rapid (2-3 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  IE: { hd: [{ id: 'tce-ie', name: 'TCE Worldwide (4-5 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  IS: { hd: [{ id: 'tce-is', name: 'TCE Worldwide (4-7 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  IT: { hd: [{ id: '9103', name: 'Curier Rapid (4-5 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  LV: { hd: [{ id: '5063', name: 'Curier Rapid / Omniva (4-7 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  LT: { hd: [{ id: '18808', name: 'Curier Rapid (4-7 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  LU: { hd: [{ id: '8125', name: 'Curier Rapid (5-7 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  MT: { hd: [{ id: 'tce-mt', name: 'TCE Worldwide (3-4 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  NL: { hd: [{ id: '8000', name: 'Curier Rapid / DHL (5-7 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  NO: { hd: [{ id: 'tce-no', name: 'TCE Worldwide (5-7 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  PL: { hd: [{ id: '4162', name: 'Curier Rapid (3-4 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  PT: { hd: [{ id: '4655', name: 'Curier Rapid (5-7 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  ES: { hd: [{ id: '4653', name: 'Curier Rapid (5-7 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  'ES-BI': { hd: [{ id: 'tce-es-bi', name: 'Curier Rapid / Baleare (4-5 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  IC: { hd: [{ id: 'tce-ic', name: 'Curier Rapid / Canare (4-5 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  SE: { hd: [{ id: '4827', name: 'Curier Rapid / PostNord (5-7 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  CH: { hd: [{ id: 'tce-ch', name: 'TCE Worldwide (4-6 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  SK: { hd: [{ id: '131', name: 'Curier Rapid (3-4 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  SI: { hd: [{ id: '19515', name: 'Curier Rapid (4-6 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  GB: { hd: [{ id: '4856', name: 'Curier Rapid / Royal Mail (5-8 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  TR: { hd: [{ id: 'tce-tr', name: 'TCE Worldwide (7-12 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  UA: { hd: [{ id: 'tce-ua', name: 'TCE Worldwide (7-12 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  CA: { hd: [{ id: 'tce-ca', name: 'TCE Worldwide (7-10 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  US: { hd: [{ id: 'tce-us', name: 'TCE Worldwide (7-10 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  MX: { hd: [{ id: 'tce-mx', name: 'TCE Worldwide (11-16 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  AR: { hd: [{ id: 'tce-ar', name: 'TCE Worldwide (8-16 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  BR: { hd: [{ id: 'tce-br', name: 'TCE Worldwide (11-16 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  CL: { hd: [{ id: 'tce-cl', name: 'TCE Worldwide (11-16 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  IL: { hd: [{ id: 'tce-il', name: 'TCE Worldwide (11-16 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  AE: { hd: [{ id: 'tce-ae', name: 'TCE Worldwide (10-15 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  CN: { hd: [{ id: 'tce-cn', name: 'TCE Worldwide (10-12 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  HK: { hd: [{ id: 'tce-hk', name: 'TCE Worldwide (11-16 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  IN: { hd: [{ id: 'tce-in', name: 'TCE Worldwide (8-11 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  ID: { hd: [{ id: 'tce-id', name: 'TCE Worldwide (10-12 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  JP: { hd: [{ id: 'tce-jp', name: 'TCE Worldwide (11-16 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  MY: { hd: [{ id: 'tce-my', name: 'TCE Worldwide (11-16 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  SG: { hd: [{ id: 'tce-sg', name: 'TCE Worldwide (11-16 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  KR: { hd: [{ id: 'tce-kr', name: 'TCE Worldwide (11-16 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  TW: { hd: [{ id: 'tce-tw', name: 'TCE Worldwide (11-16 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  TH: { hd: [{ id: 'tce-th', name: 'TCE Worldwide (10-12 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  AU: { hd: [{ id: 'tce-au', name: 'TCE Worldwide (10-12 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  NZ: { hd: [{ id: 'tce-nz', name: 'TCE Worldwide (10-12 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
-  ZA: { hd: [{ id: 'tce-za', name: 'TCE Worldwide (10-12 Zile)', type: 'hd', provider: 'tce' }], pudo: [] },
+  AT: { hd: [{ id: '6830', name: 'Curier Rapid / DPD', type: 'hd', provider: 'tce' }], pudo: [] },
+  BE: { hd: [{ id: '4832', name: 'Curier Internațional', type: 'hd', provider: 'tce' }], pudo: [] },
+  BG: { hd: [{ id: '4015', name: 'Curier Rapid / Speedy', type: 'hd', provider: 'tce' }], pudo: [] },
+  HR: { hd: [{ id: '4634', name: 'Curier Rapid', type: 'hd', provider: 'tce' }], pudo: [] },
+  CY: { hd: [{ id: 'tce-eur', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  CZ: { hd: [{ id: '106', name: 'Curier Rapid', type: 'hd', provider: 'tce' }], pudo: [] },
+  DK: { hd: [{ id: 'tce-dk', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  EE: { hd: [{ id: '5060', name: 'Curier Rapid / Omniva', type: 'hd', provider: 'tce' }], pudo: [] },
+  FI: { hd: [{ id: '4830', name: 'Curier Rapid / PostNord', type: 'hd', provider: 'tce' }], pudo: [] },
+  FR: { hd: [{ id: '16080', name: 'Curier Rapid', type: 'hd', provider: 'tce' }], pudo: [] },
+  DE: { hd: [{ id: '6373', name: 'Curier Rapid', type: 'hd', provider: 'tce' }], pudo: [] },
+  GR: { hd: [{ id: '27954', name: 'Curier Rapid', type: 'hd', provider: 'tce' }], pudo: [] },
+  HU: { hd: [{ id: '3828', name: 'Curier Rapid', type: 'hd', provider: 'tce' }], pudo: [] },
+  IE: { hd: [{ id: 'tce-ie', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  IS: { hd: [{ id: 'tce-is', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  IT: { hd: [{ id: '9103', name: 'Curier Rapid', type: 'hd', provider: 'tce' }], pudo: [] },
+  LV: { hd: [{ id: '5063', name: 'Curier Rapid / Omniva', type: 'hd', provider: 'tce' }], pudo: [] },
+  LT: { hd: [{ id: '18808', name: 'Curier Rapid', type: 'hd', provider: 'tce' }], pudo: [] },
+  LU: { hd: [{ id: '8125', name: 'Curier Rapid', type: 'hd', provider: 'tce' }], pudo: [] },
+  MT: { hd: [{ id: 'tce-mt', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  NL: { hd: [{ id: '8000', name: 'Curier Rapid / DHL', type: 'hd', provider: 'tce' }], pudo: [] },
+  NO: { hd: [{ id: 'tce-no', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  PL: { hd: [{ id: '4162', name: 'Curier Rapid', type: 'hd', provider: 'tce' }], pudo: [] },
+  PT: { hd: [{ id: '4655', name: 'Curier Rapid', type: 'hd', provider: 'tce' }], pudo: [] },
+  ES: { hd: [{ id: '4653', name: 'Curier Rapid', type: 'hd', provider: 'tce' }], pudo: [] },
+  'ES-BI': { hd: [{ id: 'tce-es-bi', name: 'Curier Rapid / Baleare', type: 'hd', provider: 'tce' }], pudo: [] },
+  IC: { hd: [{ id: 'tce-ic', name: 'Curier Rapid / Canare', type: 'hd', provider: 'tce' }], pudo: [] },
+  SE: { hd: [{ id: '4827', name: 'Curier Rapid / PostNord', type: 'hd', provider: 'tce' }], pudo: [] },
+  CH: { hd: [{ id: 'tce-ch', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  SK: { hd: [{ id: '131', name: 'Curier Rapid', type: 'hd', provider: 'tce' }], pudo: [] },
+  SI: { hd: [{ id: '19515', name: 'Curier Rapid', type: 'hd', provider: 'tce' }], pudo: [] },
+  GB: { hd: [{ id: '4856', name: 'Curier Rapid / Royal Mail', type: 'hd', provider: 'tce' }], pudo: [] },
+  TR: { hd: [{ id: 'tce-tr', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  UA: { hd: [{ id: 'tce-ua', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  CA: { hd: [{ id: 'tce-ca', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  US: { hd: [{ id: 'tce-us', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  MX: { hd: [{ id: 'tce-mx', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  AR: { hd: [{ id: 'tce-ar', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  BR: { hd: [{ id: 'tce-br', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  CL: { hd: [{ id: 'tce-cl', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  IL: { hd: [{ id: 'tce-il', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  AE: { hd: [{ id: 'tce-ae', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  CN: { hd: [{ id: 'tce-cn', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  HK: { hd: [{ id: 'tce-hk', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  IN: { hd: [{ id: 'tce-in', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  ID: { hd: [{ id: 'tce-id', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  JP: { hd: [{ id: 'tce-jp', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  MY: { hd: [{ id: 'tce-my', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  SG: { hd: [{ id: 'tce-sg', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  KR: { hd: [{ id: 'tce-kr', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  TW: { hd: [{ id: 'tce-tw', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  TH: { hd: [{ id: 'tce-th', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  AU: { hd: [{ id: 'tce-au', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  NZ: { hd: [{ id: 'tce-nz', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
+  ZA: { hd: [{ id: 'tce-za', name: 'TCE Worldwide', type: 'hd', provider: 'tce' }], pudo: [] },
   DEFAULT: { hd: [{ id: 'tce-eur', name: 'TCE Worldwide Express', type: 'hd', provider: 'tce' }], pudo: [] },
 };
 
@@ -301,30 +301,12 @@ export function getShippingServices(
 }
 
 export function getLocalizedServiceName(service: ShippingService, locale: string = 'ro', t?: any) {
-  const isLocker = service.name.includes('Locker') || service.name.includes('Box') || service.name.includes('Easybox') || service.name.includes('Paczkomaty');
-  if (locale === 'en' && /\d+\s*Zile/i.test(service.name)) {
-    return service.name
-      .replace(/Curier Rapid/gi, 'Express Courier')
-      .replace(/Curier Internațional/gi, 'International Courier')
-      .replace(/Sameday \/ Curier Standard/gi, 'Standard Courier')
-      .replace(/(\d+(?:-\d+)?)\s*Zile/gi, '$1 Days');
+  // Nu afișăm numele firmei de curierat — doar un nume generic.
+  const isRo = locale === 'ro';
+  if (service.type === 'pudo') {
+    return isRo ? 'Ridicare din Locker' : 'Locker Pickup';
   }
-  if (service.name.includes('Sameday') || service.name.includes('TCE') || service.name.includes('Curier')) {
-    return service.name;
-  }
-
-  let suffix = '';
-  if (t) {
-    if (service.type === 'hd') suffix = t('shipping_home_suffix');
-    else if (isLocker) suffix = t('shipping_locker_suffix');
-    else suffix = t('shipping_pudo_suffix');
-  } else {
-    if (service.type === 'hd') suffix = locale === 'ro' ? ' (Acasă)' : ' (Home)';
-    else if (isLocker) suffix = locale === 'ro' ? ' (Lockere & Box)' : ' (Lockers & Box)';
-    else suffix = locale === 'ro' ? ' (Punct Ridicare)' : ' (Pick-up Point)';
-  }
-
-  return `${service.name}${suffix}`;
+  return isRo ? 'Livrare Standard' : 'Standard Delivery';
 }
 
 /**

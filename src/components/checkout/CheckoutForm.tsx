@@ -869,8 +869,8 @@ const Step1ExpressCheckout = ({
     const shippingLabel = calc.shippingCost === 0
       ? (locale === 'ro' ? 'Livrare gratuită' : 'Free shipping')
       : (normalizedCountry === 'RO'
-          ? (locale === 'ro' ? 'Sameday Standard (1-3 Zile)' : 'Sameday Standard (1-3 Days)')
-          : (locale === 'ro' ? 'Livrare Standard / Internațională' : 'Standard International Shipping'));
+          ? (locale === 'ro' ? 'Livrare Standard' : 'Standard Delivery')
+          : (locale === 'ro' ? 'Livrare Standard' : 'Standard Delivery'));
 
     // Stripe ExpressCheckout requires `shippingRates` with `displayName` (not `shippingOptions` with `label`)
     const shippingRates = [
@@ -878,10 +878,6 @@ const Step1ExpressCheckout = ({
         id: 'standard-shipping',
         displayName: shippingLabel,
         amount: calc.shippingCost,
-        deliveryEstimate: {
-          minimum: { unit: 'day' as const, value: 1 },
-          maximum: { unit: 'day' as const, value: 3 },
-        },
       }
     ];
 

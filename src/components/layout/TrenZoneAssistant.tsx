@@ -202,25 +202,51 @@ export function TrenZoneAssistant() {
   }, [isOpen, isHidden]);
 
   const [showTrigger, setShowTrigger] = useState(false);
+  const [isHeroVisible, setIsHeroVisible] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => setShowTrigger(true), 350);
+    const timer = setTimeout(() => setShowTrigger(true), 250);
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    const heroEl = document.getElementById("trenzone-hero");
+    if (!heroEl) {
+      setIsHeroVisible(false);
+      return;
+    }
+
+    const updateFromRect = () => {
+      const rect = heroEl.getBoundingClientRect();
+      setIsHeroVisible(rect.bottom > 120 && rect.top < window.innerHeight);
+    };
+
+    updateFromRect();
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsHeroVisible(entry.isIntersecting);
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(heroEl);
+
+    return () => observer.disconnect();
+  }, [pathname]);
 
   if (isHidden) return null;
   
   return (
     <>
       <AnimatePresence>
-        {showTrigger && !isOpen && !isHidden && (
+        {showTrigger && !isOpen && !isHidden && !isHeroVisible && (
           <motion.button
             key="chat-trigger"
             type="button"
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, x: 44 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 20 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, x: 44 }}
+            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
             style={{ willChange: "transform, opacity" }}
             onClick={() => setIsOpen(true)}
             className="fixed right-0 top-[56%] -translate-y-1/2 z-40 group flex flex-col items-center gap-2 px-2.5 sm:px-3 py-4 sm:py-5 rounded-l-2xl bg-zinc-950/95 hover:bg-[#e32f8c] border border-r-0 border-[#e32f8c]/55 hover:border-[#e32f8c] shadow-[0_8px_24px_rgba(0,0,0,0.6)] transition-colors duration-150 cursor-pointer select-none touch-manipulation"

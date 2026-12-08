@@ -1071,17 +1071,118 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
                     ? sw.trim()
                     : '';
               if (!swText) return null;
-              const firstLine = swText.split('\n')[0]?.replace(/^[•\-\*]\s*/, '').trim();
+              const lines = swText
+                .split('\n')
+                .map((l) => l.replace(/^[•\-\*]\s*/, '').trim())
+                .filter(Boolean);
+              const firstLine = lines[0];
               if (!firstLine) return null;
+              const isExpanded = openDetailKey === 'safety-inline';
               return (
-                <button
-                  type="button"
-                  onClick={() => setOpenDetailKey(openDetailKey === 'safety' ? null : 'safety')}
-                  className="mt-2.5 w-full flex items-center gap-2 text-left text-[11px] text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer"
-                >
-                  <AlertCircle className="w-3.5 h-3.5 text-amber-400/90 shrink-0" />
-                  <span className="truncate">{firstLine}</span>
-                </button>
+                <div className="mt-3 rounded-xl border border-amber-400/20 bg-amber-500/[0.04]">
+                  <button
+                    type="button"
+                    onClick={() => setOpenDetailKey(isExpanded ? null : 'safety-inline')}
+                    aria-expanded={isExpanded}
+                    className="w-full flex items-start justify-between gap-2.5 px-3 py-2.5 text-left text-[11px] sm:text-xs text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-start gap-2 min-w-0 flex-1">
+                      <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                      <span className="leading-snug">{firstLine}</span>
+                    </div>
+                    {lines.length > 1 && (
+                      <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-bold uppercase tracking-wider text-amber-400 mt-0.5">
+                        <span>{isExpanded ? (lang === 'ro' ? 'Ascunde' : 'Hide') : (lang === 'ro' ? 'Vezi tot' : 'Read all')}</span>
+                        <ChevronDown className={cn("w-3 h-3 transition-transform duration-200", isExpanded && "rotate-180")} />
+                      </span>
+                    )}
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isExpanded && lines.length > 1 && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2, ease: 'easeOut' }}
+                        className="overflow-hidden"
+                      >
+                        <ul className="px-3 pb-3 pt-1 space-y-1.5 border-t border-amber-400/15 text-[11px] text-zinc-300 leading-relaxed">
+                          {lines.slice(1).map((line, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <span className="text-amber-400/80 mt-0.5 shrink-0">•</span>
+                              <span>{line}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })()}
+
+            {/* Compact Lab Analysis & Certifications Block (COA / SGS / CQC) */}
+            {!isDigitalProgramItem(product) && (() => {
+              const lang = locale === 'en' ? 'en' : 'ro';
+              const lab = (product as any)?.specs_summary?.lab_certifications;
+              const metrics: any[] = Array.isArray(lab?.metrics) ? lab.metrics : [];
+              const standards: string[] = Array.isArray(lab?.standards) ? lab.standards : [];
+              if (!lab || lab.enabled === false || (metrics.length === 0 && standards.length === 0)) return null;
+              const pick = (v: any) =>
+                typeof v === 'object' && v !== null ? String(v[lang] ?? v.ro ?? v.en ?? '').trim() : String(v || '').trim();
+              const title = pick(lab.title) || (lang === 'ro' ? 'Analiză Lab & Certificări (COA)' : 'Lab Analysis & Certifications (COA)');
+              const batchLabel = String(lab.batch_label || '').trim();
+
+              return (
+                <div className="mt-4 rounded-xl border border-white/10 bg-zinc-950/70 p-3 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#e32f8c] shrink-0" />
+                      <h3 className="text-[11px] font-black uppercase tracking-wider text-zinc-200">
+                        {title}
+                      </h3>
+                    </div>
+                    {batchLabel && (
+                      <span className="text-[10px] font-bold text-zinc-400 tabular-nums">
+                        {batchLabel}
+                      </span>
+                    )}
+                  </div>
+
+                  {metrics.length > 0 && (
+                    <div className="grid grid-cols-2 gap-2">
+                      {metrics.map((m, idx) => (
+                        <div key={idx} className="rounded-lg border border-white/5 bg-white/[0.03] px-2.5 py-2">
+                          <div className="text-[10px] font-bold text-zinc-400 leading-tight">
+                            {pick(m.label)}
+                          </div>
+                          <div className="mt-0.5 text-xs sm:text-[13px] font-black text-white leading-tight">
+                            {pick(m.value)}
+                          </div>
+                          {m.note && (
+                            <div className="mt-0.5 text-[10px] text-zinc-500 leading-tight">
+                              {pick(m.note)}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {standards.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      {standards.map((std, i) => (
+                        <span
+                          key={i}
+                          className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-bold text-zinc-300"
+                        >
+                          <Check className="w-2.5 h-2.5 text-[#e32f8c] shrink-0" />
+                          {std}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
               );
             })()}
 

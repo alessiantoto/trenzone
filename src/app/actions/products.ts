@@ -629,7 +629,7 @@ const getCachedProducts = unstable_cache(
     const mapped = mergeWithDigitalPrograms((data || []).map((p) => mapProduct(p, true)), true);
     return mapped.length > 0 ? sortProductsCanonical(mapped) : sortProductsCanonical(FALLBACK_TRENZONE_PRODUCTS);
   },
-  ['public-products-list-v29'],
+  ['public-products-list-v30'],
   {
     revalidate: 2592000, // 30 days cache — purged on admin edit or manual cache clear
     tags: ['products']
@@ -685,7 +685,7 @@ const getCachedProductBySlug = unstable_cache(
 
     return mapProduct(data, true);
   },
-  ['product-by-slug-v27'],
+  ['product-by-slug-v28'],
   {
     revalidate: 2592000, // 30 days cache — purged on admin edit or manual cache clear
     tags: ['products']

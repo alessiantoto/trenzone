@@ -1150,17 +1150,17 @@ export function ProductMainContainer({ product, initialStats }: ProductMainConta
                   </div>
 
                   {metrics.length > 0 && (
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className={cn("grid gap-2", metrics.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
                       {metrics.map((m, idx) => (
                         <div key={idx} className="rounded-lg border border-white/5 bg-white/[0.03] px-2.5 py-2">
-                          <div className="text-[10px] font-bold text-zinc-400 leading-tight">
+                          <div className="text-[10px] font-bold text-zinc-400 leading-tight truncate">
                             {pick(m.label)}
                           </div>
                           <div className="mt-0.5 text-xs sm:text-[13px] font-black text-white leading-tight">
                             {pick(m.value)}
                           </div>
                           {m.note && (
-                            <div className="mt-0.5 text-[10px] text-zinc-500 leading-tight">
+                            <div className="mt-0.5 text-[10px] text-zinc-500 leading-tight truncate">
                               {pick(m.note)}
                             </div>
                           )}

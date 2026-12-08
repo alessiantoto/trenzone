@@ -2390,6 +2390,47 @@ function OrdersPageContent() {
                           })}
                         </div>
                       )}
+
+                      {/* Gift packaging & message callout (visible on PC & Mobile) */}
+                      {(order.giftPackaging || order.giftMessage) && (
+                        <div className="mt-2 rounded-xl border border-pink-200 bg-gradient-to-r from-pink-50 via-rose-50/70 to-pink-50/40 px-3 py-2.5 shadow-2xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-pink-700">
+                              <Gift size={12} className="text-pink-600 shrink-0" />
+                              Ambalare Cadou
+                            </span>
+                            {order.giftMessage && (
+                              <button
+                                type="button"
+                                onClick={() => copyToClipboard(order.giftMessage, `gift-${order.id}`, 'Mesaj cadou')}
+                                className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-bold text-pink-700 hover:bg-pink-100/80 active:scale-[0.98] transition-colors cursor-pointer shrink-0"
+                                title="Copiază mesajul cadou"
+                              >
+                                {copiedKey === `gift-${order.id}` ? (
+                                  <>
+                                    <Check size={10} className="text-emerald-600" />
+                                    <span className="text-emerald-700">Copiat</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy size={10} />
+                                    <span>Copiază</span>
+                                  </>
+                                )}
+                              </button>
+                            )}
+                          </div>
+                          {order.giftMessage ? (
+                            <p className="mt-1.5 text-xs sm:text-[13px] font-semibold text-pink-950 whitespace-pre-line break-words leading-relaxed bg-white/80 rounded-lg px-2.5 py-1.5 border border-pink-100">
+                              {order.giftMessage}
+                            </p>
+                          ) : (
+                            <p className="mt-1 text-[11px] font-medium text-pink-700/80 italic">
+                              Fără mesaj
+                            </p>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     {/* Actions & Detail Toggle Column (Cleanly aligned on right, never overlapping) */}

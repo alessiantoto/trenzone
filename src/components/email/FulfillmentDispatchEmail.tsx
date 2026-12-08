@@ -65,6 +65,7 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
   const intlOrders = orders.filter(o => !isRo(o.country));
   const sameRecipientMap = buildSameRecipientOrderMap(orders);
   const multiProductOrdersCount = orders.filter(o => getFulfillmentOrderParcelStats(o.items).isMultiProductParcel).length;
+  const giftOrders = orders.filter(o => o.giftPackaging || o.giftMessage);
 
   const countryGroups = [
     {
@@ -275,6 +276,31 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
             </div>
           )}
 
+          {/* GIFT WRAPPING ALERT SUMMARY FOR WAREHOUSE */}
+          {giftOrders.length > 0 && (
+            <div style={{
+              margin: '14px 28px 0 28px',
+              padding: '14px 18px',
+              backgroundColor: '#fdf2f8',
+              border: '2px solid #e32f8c',
+              borderRadius: '12px',
+              fontSize: '12px',
+              color: '#831843'
+            }}>
+              <div style={{ fontWeight: 900, fontSize: '13px', color: '#be185d', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+                🎁 ATENȚIE DEPOZIT: {giftOrders.length} {giftOrders.length === 1 ? 'comandă necesită' : 'comenzi necesită'} AMBALARE CADOU
+              </div>
+              <div style={{ marginTop: '6px', lineHeight: '1.5', color: '#831843' }}>
+                {giftOrders.map((go, gi) => (
+                  <div key={go.id || gi} style={{ marginTop: gi > 0 ? '3px' : 0 }}>
+                    • <strong>{go.id}</strong> — <strong>{go.customer}</strong>{' '}
+                    {go.giftMessage ? '(are mesaj cadou)' : '(fără mesaj)'}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* 1. PICKING LIST: SUMAR ARTICOLE DE CULES DIN DEPOZIT */}
           <div style={{ padding: '24px 28px 0 28px' }}>
             <div style={{
@@ -459,10 +485,12 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                       const isCod = order.paymentMethod === 'cod';
                       const parcelStats = getFulfillmentOrderParcelStats(order.items || []);
                       const siblingOrders = sameRecipientMap.get(order.id) || [];
+                      const isGiftOrder = Boolean(order.giftPackaging || order.giftMessage);
+                      const highlightCard = isGiftOrder || parcelStats.isMultiProductParcel;
 
                       return (
                         <div key={order.id || oIdx} style={{
-                          border: parcelStats.isMultiProductParcel ? '2px solid #f472b6' : '1px solid #cbd5e1',
+                          border: highlightCard ? '2px solid #e32f8c' : '1px solid #cbd5e1',
                           borderRadius: '14px',
                           overflow: 'hidden',
                           backgroundColor: '#ffffff',
@@ -471,7 +499,7 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                         }}>
                           {/* Order Card Header */}
                           <div style={{
-                            backgroundColor: parcelStats.isMultiProductParcel ? '#fdf2f8' : '#f8fafc',
+                            backgroundColor: highlightCard ? '#fdf2f8' : '#f8fafc',
                             padding: '10px 16px',
                             borderBottom: '1px solid #e2e8f0'
                           }}>
@@ -509,6 +537,21 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                                         ? `${parcelStats.distinctItemsCount} ${parcelStats.distinctItemsCount === 1 ? 'produs' : 'produse'} · ${parcelStats.totalPiecesCount} buc. (1 SINGUR COLET)`
                                         : '1 buc. (1 colet)'}
                                     </span>
+                                    {isGiftOrder && (
+                                      <span style={{
+                                        display: 'inline-block',
+                                        marginLeft: '8px',
+                                        backgroundColor: '#be185d',
+                                        color: '#ffffff',
+                                        fontSize: '10px',
+                                        fontWeight: 900,
+                                        padding: '2px 8px',
+                                        borderRadius: '999px',
+                                        textTransform: 'uppercase'
+                                      }}>
+                                        🎁 AMBALAJ CADOU
+                                      </span>
+                                    )}
                                   </td>
                                   <td style={{ textAlign: 'right', verticalAlign: 'middle' }}>
                                     {isCod ? (
@@ -593,22 +636,48 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
                             </table>
 
                             {/* Gift & Priority notes */}
-                            {(order.priorityProcessing || order.giftPackaging || order.giftMessage) && (
-                              <div style={{ marginTop: '8px', paddingTop: '6px', borderTop: '1px dashed #e2e8f0' }}>
+                            {(order.priorityProcessing || isGiftOrder) && (
+                              <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px dashed #e2e8f0' }}>
                                 {order.priorityProcessing && (
-                                  <span style={{ display: 'inline-block', marginRight: '6px', backgroundColor: '#ffedd5', color: '#9a3412', fontSize: '10px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px' }}>
-                                    PRIORITAR
+                                  <span style={{ display: 'inline-block', marginBottom: isGiftOrder ? '8px' : 0, backgroundColor: '#ffedd5', color: '#9a3412', fontSize: '10px', fontWeight: 900, padding: '3px 8px', borderRadius: '6px' }}>
+                                    ⚡ PROCESARE PRIORITARĂ
                                   </span>
                                 )}
-                                {order.giftPackaging && (
-                                  <span style={{ display: 'inline-block', marginRight: '6px', backgroundColor: '#fce7f3', color: '#9d174d', fontSize: '10px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px' }}>
-                                    AMBALAJ CADOU
-                                  </span>
-                                )}
-                                {order.giftMessage && (
-                                  <span style={{ fontSize: '11px', color: '#831843', fontStyle: 'italic', display: 'block', marginTop: '4px' }}>
-                                    Notă cadou: &ldquo;{order.giftMessage}&rdquo;
-                                  </span>
+                                {isGiftOrder && (
+                                  <div style={{
+                                    backgroundColor: '#fdf2f8',
+                                    border: '1px solid #f472b6',
+                                    borderLeft: '4px solid #e32f8c',
+                                    borderRadius: '8px',
+                                    padding: '10px 12px'
+                                  }}>
+                                    <div style={{ fontSize: '11px', fontWeight: 900, color: '#be185d', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+                                      🎁 AMBALARE CADOU OBLIGATORIE
+                                    </div>
+                                    {order.giftMessage ? (
+                                      <div style={{
+                                        marginTop: '6px',
+                                        backgroundColor: '#ffffff',
+                                        border: '1px solid #fbcfe8',
+                                        borderRadius: '6px',
+                                        padding: '8px 10px',
+                                        fontSize: '12px',
+                                        color: '#831843',
+                                        lineHeight: '1.45'
+                                      }}>
+                                        <div style={{ fontSize: '10px', fontWeight: 800, color: '#9d174d', textTransform: 'uppercase', marginBottom: '2px' }}>
+                                          Mesaj cadou de inclus:
+                                        </div>
+                                        <div style={{ fontWeight: 700, whiteSpace: 'pre-line' }}>
+                                          {order.giftMessage}
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      <div style={{ marginTop: '4px', fontSize: '11px', color: '#9d174d', fontStyle: 'italic' }}>
+                                        Fără mesaj
+                                      </div>
+                                    )}
+                                  </div>
                                 )}
                               </div>
                             )}

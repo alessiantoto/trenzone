@@ -12,13 +12,13 @@ interface BaseEmailLayoutProps {
 
 const translations = {
   ro: {
-     support: "Dacă ai întrebări, ne poți contacta oricând la trenzone483@gmail.com",
+     support: "Dacă ai întrebări, ne poți contacta oricând la trenzone.fit@gmail.com",
      location: "ROMÂNIA",
      copyright: "TOATE DREPTURILE REZERVATE",
      unsubscribe: "Dezabonare de la e-mailuri"
   },
   en: {
-     support: "If you have any questions, you can contact us anytime at trenzone483@gmail.com",
+     support: "If you have any questions, you can contact us anytime at trenzone.fit@gmail.com",
      location: "ROMANIA",
      copyright: "ALL RIGHTS RESERVED",
      unsubscribe: "Unsubscribe from emails"

@@ -80,7 +80,7 @@ export async function sendBroadcastBatch(
   try {
     const result = await resend.emails.send({
       from: getResendFromEmail(),
-      reply_to: 'trenzone483@gmail.com',
+      reply_to: 'trenzone.fit@gmail.com',
       to: recipients,
       subject: subject,
       react: (
@@ -139,7 +139,7 @@ export async function sendWelcomeEmail(
 
     const result = await resend.emails.send({
       from: getResendFromEmail(),
-      reply_to: 'trenzone483@gmail.com',
+      reply_to: 'trenzone.fit@gmail.com',
       to: [to],
       subject: subject,
       react: (
@@ -189,7 +189,7 @@ export async function sendReviewDiscountEmail(
 
     const result = await resend.emails.send({
       from: getResendFromEmail(),
-      reply_to: 'trenzone483@gmail.com',
+      reply_to: 'trenzone.fit@gmail.com',
       to: [to],
       subject: subject,
       react: (
@@ -334,11 +334,11 @@ export async function sendOrderConfirmationEmail(
 
     const payload: any = {
       from: getResendFromEmail(),
-      reply_to: 'trenzone483@gmail.com',
+      reply_to: 'trenzone.fit@gmail.com',
       to: [actualRecipient],
 
 
-      replyTo: 'trenzone483@gmail.com',
+      replyTo: 'trenzone.fit@gmail.com',
       subject: IS_DEV ? `[TEST -> ${to}] ${subject}` : subject,
       react: (
         <EmailTemplate
@@ -478,7 +478,7 @@ export async function sendReviewEmail(
 
     const payload = {
       from: getResendFromEmail(),
-      reply_to: 'trenzone483@gmail.com',
+      reply_to: 'trenzone.fit@gmail.com',
       to: [to],
       subject: subject,
       react: (
@@ -540,7 +540,7 @@ export async function sendAwbTrackingEmail(
 
     const payload = {
       from: getResendFromEmail(),
-      reply_to: 'trenzone483@gmail.com',
+      reply_to: 'trenzone.fit@gmail.com',
       to: [to],
       subject: subject,
       react: (
@@ -600,7 +600,7 @@ export async function sendReturnConfirmationEmail(
 
     const payload = {
       from: getResendFromEmail(),
-      reply_to: 'trenzone483@gmail.com',
+      reply_to: 'trenzone.fit@gmail.com',
       to: [to],
       subject: subject,
       react: (
@@ -653,7 +653,7 @@ export async function sendAffiliateApplicationReceivedEmail(
   try {
     const result = await resend.emails.send({
       from: getResendFromEmail(),
-      reply_to: 'trenzone483@gmail.com',
+      reply_to: 'trenzone.fit@gmail.com',
       to: email,
       subject,
       react: (
@@ -704,7 +704,7 @@ export async function sendAffiliateApprovalEmail(
   try {
     const result = await resend.emails.send({
       from: getResendFromEmail(),
-      reply_to: 'trenzone483@gmail.com',
+      reply_to: 'trenzone.fit@gmail.com',
       to: email,
       subject,
       react: (
@@ -756,7 +756,7 @@ export async function sendAffiliateUpdateEmail(
   try {
     const result = await resend.emails.send({
       from: getResendFromEmail(),
-      reply_to: 'trenzone483@gmail.com',
+      reply_to: 'trenzone.fit@gmail.com',
       to: email,
       subject,
       react: (
@@ -809,7 +809,7 @@ export async function sendAffiliateOtpEmail(params: {
   try {
     const result = await resend.emails.send({
       from: getResendFromEmail(),
-      reply_to: 'trenzone483@gmail.com',
+      reply_to: 'trenzone.fit@gmail.com',
       to: [email],
       subject,
       react: (
@@ -924,7 +924,7 @@ export async function sendFulfillmentDispatchEmail(
   try {
     const payload: any = {
       from: getResendFromEmail('TrenZone Fulfillment'),
-      reply_to: 'trenzone483@gmail.com',
+      reply_to: 'trenzone.fit@gmail.com',
       to: toEmail,
       subject,
       react: (
@@ -1165,7 +1165,7 @@ export async function sendProgramDeliveryEmail(
 
     const result = await resend.emails.send({
       from: getResendFromEmail(),
-      reply_to: 'trenzone483@gmail.com',
+      reply_to: 'trenzone.fit@gmail.com',
       to: [to],
       subject,
       react: (

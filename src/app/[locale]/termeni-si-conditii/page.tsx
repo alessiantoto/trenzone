@@ -29,7 +29,7 @@ export default function TermsPage() {
           <br />
           Registered Agent: WY Commercial Registered Agent LLC, 75 E 3RD ST, SHERIDAN, WY, 82801, USA
           <br />
-          Customer Support Email: trenzone483@gmail.com
+          Customer Support Email: trenzone.fit@gmail.com
           <br />
           Regional Returns & Logistics Hub (Romania & EU): Dedicated partner fulfillment facility in Romania (return instructions and RMA tracking are provided upon submitting the return form at <a href="/en/retur" className="text-[#e32f8c] underline">/en/retur</a>).
         </p>
@@ -107,7 +107,7 @@ export default function TermsPage() {
           Our products are engineered to the highest performance standards. <strong>TrenZone LLC</strong> provides a 30-day commercial warranty and product conformity guarantee against manufacturing defects (e.g., stitching or material flaws) for our elbow wraps, powerlifting accessories, and apparel, offering replacement or a refund for confirmed defects. This guarantee does not limit any mandatory statutory conformity rights applicable in the customer&apos;s country of residence. The guarantee does not cover normal wear and tear from heavy training, misuse, or failure to follow care instructions.
         </p>
         <p>
-          For assistance or warranty claims, contact us directly at <strong>trenzone483@gmail.com</strong> with your order proof.
+          For assistance or warranty claims, contact us directly at <strong>trenzone.fit@gmail.com</strong> with your order proof.
         </p>
 
         <h2>11. Limitation of Liability</h2>
@@ -117,13 +117,13 @@ export default function TermsPage() {
 
         <h2>12. Dispute Resolution</h2>
         <p>
-          Any dispute should first be addressed amicably through direct customer support at <strong>trenzone483@gmail.com</strong>. Otherwise, jurisdiction belongs to the competent courts as set out below.
+          Any dispute should first be addressed amicably through direct customer support at <strong>trenzone.fit@gmail.com</strong>. Otherwise, jurisdiction belongs to the competent courts as set out below.
         </p>
         <p>
           Where applicable under local consumer law, consumers may also utilize recognized alternative dispute resolution options:
         </p>
         <ul>
-          <li><strong>Direct Customer Support</strong> – <a href="mailto:trenzone483@gmail.com" className="text-[#e32f8c] underline font-bold">trenzone483@gmail.com</a></li>
+          <li><strong>Direct Customer Support</strong> – <a href="mailto:trenzone.fit@gmail.com" className="text-[#e32f8c] underline font-bold">trenzone.fit@gmail.com</a></li>
           <li><strong>EU Consumer Redress / ODR</strong> (for EU consumers) – <a href="https://consumer-redress.ec.europa.eu/index_en" target="_blank" rel="noopener noreferrer" className="text-[#e32f8c] underline font-bold">consumer-redress.ec.europa.eu</a></li>
           <li><strong>ANPC / SAL</strong> (exclusively for consumers residing in Romania) – <a href="https://reclamatiisal.anpc.ro/" target="_blank" rel="noopener noreferrer" className="text-[#e32f8c] underline font-bold">reclamatiisal.anpc.ro</a></li>
         </ul>
@@ -143,7 +143,7 @@ export default function TermsPage() {
         <p>
           The TrenZone® team is here to support your performance. For questions, complaints, or return assistance:
           <br /><br />
-          Email: <strong>trenzone483@gmail.com</strong>
+          Email: <strong>trenzone.fit@gmail.com</strong>
         </p>
       </LegalContent>
     );
@@ -170,7 +170,7 @@ export default function TermsPage() {
         <br />
         Agent Înregistrat: WY Commercial Registered Agent LLC, 75 E 3RD ST, SHERIDAN, WY, 82801, USA
         <br />
-        Email Contact & Suport: trenzone483@gmail.com
+        Email Contact & Suport: trenzone.fit@gmail.com
         <br />
         Centru Logistic & Punct de Recepție Retururi (România & UE): Hub logistic partener desemnat în România (adresa exactă și instrucțiunile de expediere sunt furnizate automat la completarea formularului de retur la <a href="/ro/retur" className="text-[#e32f8c] underline">/ro/retur</a>).
       </p>
@@ -251,7 +251,7 @@ export default function TermsPage() {
         Produsele noastre sunt proiectate conform celor mai înalte standarde de anduranță. Oferim o garanție comercială de 30 de zile pentru defecte de fabricație (cusături, vicii de material) pentru benzile de cot, accesoriile de powerlifting și îmbrăcăminte. Această garanție comercială nu afectează drepturile legale conferite consumatorilor prin garanția legală de conformitate reglementată de OUG nr. 140/2021. Garanția nu acoperă uzura normală rezultată din antrenamentele grele, utilizarea necorespunzătoare sau nerespectarea instrucțiunilor de întreținere.
       </p>
       <p>
-        Pentru asistență și cereri de garanție, folosiți canalul oficial de email <strong>trenzone483@gmail.com</strong>, prezentând dovada achiziției.
+        Pentru asistență și cereri de garanție, folosiți canalul oficial de email <strong>trenzone.fit@gmail.com</strong>, prezentând dovada achiziției.
       </p>
 
       <h2>11. Limitarea răspunderii</h2>
@@ -287,7 +287,7 @@ export default function TermsPage() {
       <p>
         Echipa TrenZone® este aici pentru tine. Pentru întrebări, reclamații sau asistență:
         <br /><br />
-        Email: <strong>trenzone483@gmail.com</strong>
+        Email: <strong>trenzone.fit@gmail.com</strong>
       </p>
     </LegalContent>
   );

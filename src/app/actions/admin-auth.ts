@@ -9,6 +9,7 @@ import { rateLimiters, getClientIpFromHeaders, checkRateLimit } from "@/lib/rate
 const AUTHORIZED_FALLBACK_EMAILS = [
   'vladislavmaliuc11@gmail.com',
   'trenzone483@gmail.com',
+  'trenzone.fit@gmail.com',
   'trenzonetech@gmail.com',
   'alessiannew@gmail.com',
 ];

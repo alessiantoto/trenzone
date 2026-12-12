@@ -35,7 +35,7 @@ export default function PrivacyPolicyPage() {
           <br />
           Registered Agent: WY Commercial Registered Agent LLC, 75 E 3RD ST, SHERIDAN, WY, 82801, USA
           <br />
-          Email for Privacy / DPO: trenzone483@gmail.com
+          Email for Privacy / DPO: trenzone.fit@gmail.com
         </p>
 
         <h2>3. Data We Collect</h2>
@@ -104,7 +104,7 @@ export default function PrivacyPolicyPage() {
           <li>Right to lodge a complaint with the competent data protection supervisory authority in your jurisdiction (such as your local EU/EEA Data Protection Authority where GDPR applies, or your applicable US state privacy regulator / attorney general)</li>
         </ul>
         <p>
-          To exercise any of these rights, you can contact us at any time at: <strong>trenzone483@gmail.com</strong>.
+          To exercise any of these rights, you can contact us at any time at: <strong>trenzone.fit@gmail.com</strong>.
         </p>
 
         <h2>10. Data Security</h2>
@@ -152,7 +152,7 @@ export default function PrivacyPolicyPage() {
         <br />
         Agent Înregistrat: WY Commercial Registered Agent LLC, 75 E 3RD ST, SHERIDAN, WY, 82801, USA
         <br />
-        Email Contact & DPO: trenzone483@gmail.com
+        Email Contact & DPO: trenzone.fit@gmail.com
       </p>
 
       <h2>3. Ce date colectăm</h2>
@@ -221,7 +221,7 @@ export default function PrivacyPolicyPage() {
         <li>Dreptul de a depune plângere la autoritatea de supraveghere (ANSPDCP)</li>
       </ul>
       <p>
-        Pentru exercitarea oricăruia dintre aceste drepturi, ne puteți contacta oricând la: <strong>trenzone483@gmail.com</strong>.
+        Pentru exercitarea oricăruia dintre aceste drepturi, ne puteți contacta oricând la: <strong>trenzone.fit@gmail.com</strong>.
       </p>
 
       <h2>10. Securitatea datelor</h2>

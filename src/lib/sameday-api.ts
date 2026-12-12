@@ -135,7 +135,7 @@ export async function createSamedayAwb(params: any) {
     awbRecipient: {
       name: params.recipientName,
       phoneNumber: safePhone,
-      email: params.recipientEmail && params.recipientEmail.trim() !== '' ? params.recipientEmail : 'trenzone483@gmail.com',
+      email: params.recipientEmail && params.recipientEmail.trim() !== '' ? params.recipientEmail : 'trenzone.fit@gmail.com',
       personType: 0, // Physical person
       countyString: params.county,
       cityString: params.city,

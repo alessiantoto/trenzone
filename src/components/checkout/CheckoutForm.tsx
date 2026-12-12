@@ -2310,7 +2310,7 @@ export default function CheckoutForm({
                         {t('shipping_special_case')}
                       </p>
                       <a
-                        href="mailto:trenzone483@gmail.com"
+                        href="mailto:trenzone.fit@gmail.com"
                         className="inline-block px-6 py-3 bg-white text-zinc-900 border border-zinc-200 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all"
                       >
                         {t('contact_us_cta', { defaultValue: 'Contactează-ne' })}

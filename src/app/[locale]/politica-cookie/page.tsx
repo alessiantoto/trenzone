@@ -159,12 +159,12 @@ export default function CookiePolicyPage() {
         {isEn ? (
           <>
             For any inquiries regarding our use of cookies or your data privacy rights, you can reach our Data Protection Officer and compliance team at:{" "}
-            <strong><a href="mailto:trenzone483@gmail.com">trenzone483@gmail.com</a></strong>.
+            <strong><a href="mailto:trenzone.fit@gmail.com">trenzone.fit@gmail.com</a></strong>.
           </>
         ) : (
           <>
             Pentru orice întrebări sau solicitări privind tehnologiile de stocare utilizate ori drepturile dumneavoastră GDPR, ne puteți contacta direct la adresa oficială:{" "}
-            <strong><a href="mailto:trenzone483@gmail.com">trenzone483@gmail.com</a></strong>.
+            <strong><a href="mailto:trenzone.fit@gmail.com">trenzone.fit@gmail.com</a></strong>.
           </>
         )}
       </p>

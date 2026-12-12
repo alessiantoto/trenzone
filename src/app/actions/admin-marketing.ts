@@ -111,7 +111,7 @@ export async function sendMarketingCampaign(data: CampaignFormData) {
 
     // 1. DETERMINE RECIPIENTS
     if (data.segment === 'test') {
-      recipients = ["trenzone483@gmail.com"]; // Official contact email
+      recipients = ["trenzone.fit@gmail.com"]; // Official contact email
     } else if (data.segment === 'custom') {
       recipients = data.customRecipients || [];
     } else if (data.segment === 'subscribers') {

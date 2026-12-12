@@ -348,7 +348,7 @@ export const InvoicePDF: React.FC<InvoiceProps> = ({ orderData }) => {
             <Text style={styles.infoLine}>{orderData.locale === 'en' ? 'Filing ID: 2026-002097904' : 'Reg. Com. / Filing ID: 2026-002097904'}</Text>
             <Text style={styles.infoLine}>75 E 3RD ST, SHERIDAN, WY, 82801, USA</Text>
             <Text style={styles.infoLine}>Registered Agent: WY Commercial Registered Agent LLC</Text>
-            <Text style={styles.infoLine}>Email: trenzone483@gmail.com</Text>
+            <Text style={styles.infoLine}>Email: trenzone.fit@gmail.com</Text>
           </View>
 
           <View style={styles.column}>

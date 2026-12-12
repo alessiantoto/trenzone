@@ -160,11 +160,11 @@ export async function POST(request: Request) {
       const cleanSubjectName = String(name || '').replace(/[\r\n]+/g, ' ').trim();
       const safeEmail = escapeHtml(email || 'Nespecificat');
       const safeText = escapeHtml(text);
-      const safeReplyTo = email ? email.replace(/[\r\n]/g, '') : 'trenzone483@gmail.com';
+      const safeReplyTo = email ? email.replace(/[\r\n]/g, '') : 'trenzone.fit@gmail.com';
 
       await resend.emails.send({
         from: getResendFromEmail('TrenZone Alerts'),
-        to: ['trenzone483@gmail.com'],
+        to: ['trenzone.fit@gmail.com'],
         reply_to: safeReplyTo,
         subject: `[Recenzie Nouă În Așteptare] ${rating}★ de la ${cleanSubjectName}`,
         html: `
@@ -210,7 +210,7 @@ export async function POST(request: Request) {
           </div>
         `
       });
-      console.log(`✅ [REVIEWS API] Admin notification email sent to trenzone483@gmail.com`);
+      console.log(`✅ [REVIEWS API] Admin notification email sent to trenzone.fit@gmail.com`);
     } catch (adminErr) {
       console.error("⚠️ [REVIEWS API] Admin notification error:", adminErr);
     }

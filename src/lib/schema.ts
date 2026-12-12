@@ -271,7 +271,7 @@ export function generateOrganizationSchema(locale: string = 'ro') {
         '@type': 'ContactPoint',
         'contactType': 'Customer Service',
         'availableLanguage': ['Romanian', 'English'],
-        'email': 'trenzone483@gmail.com',
+        'email': 'trenzone.fit@gmail.com',
         'url': `${BASE_URL}/${locale}/contact`
       }
     ],

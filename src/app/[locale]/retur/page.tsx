@@ -269,8 +269,8 @@ export default function ReturPage() {
               {/* Need help note */}
               <p className="text-[11px] text-center text-slate-400 pt-1">
                 {isEn ? 'Need help or have questions? Contact us anytime at ' : 'Ai nevoie de asistență? Ne poți contacta oricând la '}
-                <a href="mailto:trenzone483@gmail.com" className="underline font-bold text-slate-600 hover:text-[#009bb3]">
-                  trenzone483@gmail.com
+                <a href="mailto:trenzone.fit@gmail.com" className="underline font-bold text-slate-600 hover:text-[#009bb3]">
+                  trenzone.fit@gmail.com
                 </a>.
               </p>
             </div>

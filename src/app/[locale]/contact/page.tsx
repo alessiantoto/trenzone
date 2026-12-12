@@ -255,8 +255,8 @@ export default function ContactPage() {
                     {status === 'error' && (
                       <p className="text-red-500 text-[10px] text-center font-bold uppercase tracking-widest animate-pulse mt-4">
                         {isRo
-                          ? 'A apărut o eroare. Încearcă din nou sau scrie-ne la trenzone483@gmail.com.'
-                          : 'An error occurred. Please try again or email us at trenzone483@gmail.com.'}
+                          ? 'A apărut o eroare. Încearcă din nou sau scrie-ne la trenzone.fit@gmail.com.'
+                          : 'An error occurred. Please try again or email us at trenzone.fit@gmail.com.'}
                       </p>
                     )}
                   </motion.form>
@@ -294,7 +294,7 @@ export default function ContactPage() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1">{t('info_email')}</p>
-                  <a href="mailto:trenzone483@gmail.com" className="text-base sm:text-lg font-bold text-black hover:text-[#e32f8c] transition-colors break-all">trenzone483@gmail.com</a>
+                  <a href="mailto:trenzone.fit@gmail.com" className="text-base sm:text-lg font-bold text-black hover:text-[#e32f8c] transition-colors break-all">trenzone.fit@gmail.com</a>
                 </div>
               </div>
 

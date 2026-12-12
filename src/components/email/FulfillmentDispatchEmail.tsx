@@ -834,7 +834,7 @@ export const FulfillmentDispatchEmail: React.FC<Readonly<FulfillmentDispatchEmai
               TRENZONE LOGISTICĂ • PLATFORMĂ AUTOMATIZATĂ
             </p>
             <p style={{ margin: '4px 0 0 0' }}>
-              Dacă aveți neclarități legate de comenzi sau stocuri, vă rugăm să ne contactați la <strong style={{ color: '#e32f8c' }}>trenzone483@gmail.com</strong>.
+              Dacă aveți neclarități legate de comenzi sau stocuri, vă rugăm să ne contactați la <strong style={{ color: '#e32f8c' }}>trenzone.fit@gmail.com</strong>.
             </p>
             <p style={{ margin: '6px 0 0 0', opacity: 0.7 }}>
               &copy; {new Date().getFullYear()} TrenZone. Toate drepturile rezervate.

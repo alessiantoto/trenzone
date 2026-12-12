@@ -1128,7 +1128,7 @@ export default function BroadcastMarketingPage() {
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 leading-snug">
-                    Trimite doar pe trenzone483@gmail.com
+                    Trimite doar pe trenzone.fit@gmail.com
                   </p>
                 </div>
               </div>

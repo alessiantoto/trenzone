@@ -289,7 +289,7 @@ export function Footer() {
                   </li>
                   <li className="flex flex-col gap-1">
                     <span className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold">{locale === 'ro' ? 'Email Suport' : 'Support Email'}</span>
-                    <a href="mailto:trenzone483@gmail.com" className="hover:text-primary transition-colors">trenzone483@gmail.com</a>
+                    <a href="mailto:trenzone.fit@gmail.com" className="hover:text-primary transition-colors">trenzone.fit@gmail.com</a>
                   </li>
                   <li className="flex flex-col gap-1">
                     <span className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold">{locale === 'ro' ? 'Sediu' : 'Principal Place of Business'}</span>

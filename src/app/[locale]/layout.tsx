@@ -308,7 +308,7 @@ export default async function LocaleLayout({
                 "contactType": "Customer Service",
                 "telephone": "+40 721 969 380",
                 "availableLanguage": ["Romanian", "English"],
-                "email": "trenzone483@gmail.com"
+                "email": "trenzone.fit@gmail.com"
               },
               "address": {
                 "@type": "PostalAddress",

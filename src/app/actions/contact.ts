@@ -65,7 +65,7 @@ export async function sendContactMessage(formData: {
 
     const response = await resend.emails.send({
       from: getResendFromEmail('TrenZone Contact'),
-      to: ['trenzone483@gmail.com'],
+      to: ['trenzone.fit@gmail.com'],
       reply_to: cleanEmail,
       subject: `[Formular Contact] ${rawSubject || 'Mesaj'} - ${rawName}`,
       html: `
@@ -119,7 +119,7 @@ export async function sendContactMessage(formData: {
       // We still return success since the email was sent, but we log the error.
     }
 
-    console.log("✅ [CONTACT ACTION] Email successfully delivered to trenzone483@gmail.com.");
+    console.log("✅ [CONTACT ACTION] Email successfully delivered to trenzone.fit@gmail.com.");
     return { success: true };
   } catch (error: any) {
     console.error("❌ [CONTACT ACTION] Exception:", error.message || error);
@@ -195,7 +195,7 @@ export async function sendContactReply(data: {
     const res = await resend.emails.send({
       from: fromAddress,
       to: [cleanToEmail],
-      reply_to: 'trenzone483@gmail.com',
+      reply_to: 'trenzone.fit@gmail.com',
       subject: cleanSubject.startsWith('Re:') ? cleanSubject : `Re: ${cleanSubject}`,
       html: formattedHtml
     });

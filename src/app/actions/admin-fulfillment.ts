@@ -2647,3 +2647,43 @@ export async function dispatchOrdersToFulfillment(options?: {
     }
   }
 }
+
+export async function getFulfillmentOrdersByIds(
+  orderIds: string[]
+): Promise<Array<FulfillmentOrderSummary & { createdAtIso: string }>> {
+  const isAuthorized = await isAdminAuthorized();
+  if (!isAuthorized) {
+    throw new Error('Unauthorized');
+  }
+
+  const cleanIds = Array.from(new Set((orderIds || []).map((id) => String(id || '').trim()).filter(Boolean)));
+  if (cleanIds.length === 0) return [];
+
+  const rows: any[] = [];
+  const chunkSize = 100;
+  for (let i = 0; i < cleanIds.length; i += chunkSize) {
+    const chunk = cleanIds.slice(i, i + chunkSize);
+    const { data, error } = await supabaseAdmin
+      .from('orders')
+      .select('*')
+      .in('id', chunk);
+    if (error) {
+      throw new Error(error.message);
+    }
+    if (data && data.length > 0) {
+      rows.push(...data);
+    }
+  }
+
+  rows.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+
+  return rows
+    .map((row) => {
+      const summary = formatOrderForFulfillment(row);
+      return {
+        ...summary,
+        createdAtIso: String(row.created_at || ''),
+      };
+    })
+    .filter((o) => o.items.length > 0);
+}

@@ -14,6 +14,7 @@ import {
   Package, 
   Layers, 
   FileText, 
+  FileDown,
   Truck, 
   Calendar, 
   ChevronDown, 
@@ -417,6 +418,44 @@ function OrdersPageContent() {
   const [deletingAwb, setDeletingAwb] = useState<Record<string, boolean>>({});
   const [printingAwb, setPrintingAwb] = useState<Record<string, boolean>>({});
   const [bulkPrinting, setBulkPrinting] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
+
+  const handleExportFulfillmentPdf = async (selectedIds: string[]) => {
+    if (selectedIds.length === 0) return;
+    setExportingPdf(true);
+    try {
+      const supabaseIds = orders
+        .filter((o) => selectedIds.includes(o.id) || (o.supabaseId && selectedIds.includes(o.supabaseId)))
+        .map((o) => o.supabaseId || o.id)
+        .filter(Boolean);
+
+      const res = await fetch('/api/admin/orders/fulfillment-pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderIds: supabaseIds.length > 0 ? supabaseIds : selectedIds }),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error || 'Eroare la generarea PDF-ului');
+      }
+
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = `fulfillment-trenzone-${new Date().toISOString().slice(0, 10)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(blobUrl);
+      toast.success(`PDF exportat pentru ${selectedIds.length} ${selectedIds.length === 1 ? 'comandă' : 'comenzi'}.`);
+    } catch (err: any) {
+      toast.error(err?.message || 'Nu am putut exporta PDF-ul.');
+    } finally {
+      setExportingPdf(false);
+    }
+  };
   const [emittingOblioOrders, setEmittingOblioOrders] = useState<Record<string, boolean>>({});
   const [actionOrderIds, setActionOrderIds] = useState<Record<string, boolean>>({});
   
@@ -3286,38 +3325,43 @@ function OrdersPageContent() {
             <div className="h-4 sm:h-5 w-px bg-slate-700 shrink-0" />
 
             <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
-              {/* Bulk Print */}
-              <button 
-                onClick={() => handlePrintAwbs(selectedOrders)}
-                disabled={bulkPrinting}
-                className="h-8 sm:h-9 px-2.5 sm:px-3.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition-all active:scale-[0.98] flex items-center gap-1.5 whitespace-nowrap shadow-sm shrink-0 cursor-pointer disabled:opacity-60"
-                title="Printează AWB-urile comenzilor selectate"
-              >
-                {bulkPrinting ? <Loader2 size={13} className="animate-spin sm:w-3.5 sm:h-3.5" /> : <Printer size={13} className="sm:w-3.5 sm:h-3.5" />}
-                <span className="hidden sm:inline">{bulkPrinting ? 'Se pregătește...' : 'Printează AWB-uri'}</span>
-              </button>
+              {manualShippingEnabled ? (
+                <button
+                  onClick={() => handleExportFulfillmentPdf(selectedOrders)}
+                  disabled={exportingPdf}
+                  className="h-8 sm:h-9 px-3 sm:px-4 bg-[#e32f8c] hover:bg-[#c9257a] text-white text-[11px] sm:text-xs font-black rounded-xl transition-all active:scale-[0.98] flex items-center gap-1.5 whitespace-nowrap shadow-md shadow-[#e32f8c]/20 shrink-0 cursor-pointer disabled:opacity-60"
+                  title="Exportă comenzile selectate în PDF organizat pe zile pentru fulfillment"
+                >
+                  {exportingPdf ? <Loader2 size={13} className="animate-spin sm:w-3.5 sm:h-3.5" /> : <FileDown size={13} className="sm:w-3.5 sm:h-3.5" />}
+                  <span className="sm:hidden">{exportingPdf ? 'Se exportă...' : `PDF (${selectedOrders.length})`}</span>
+                  <span className="hidden sm:inline">{exportingPdf ? 'Se generează PDF...' : `Exportă în PDF (${selectedOrders.length})`}</span>
+                </button>
+              ) : (
+                <>
+                  {/* Bulk Print */}
+                  <button 
+                    onClick={() => handlePrintAwbs(selectedOrders)}
+                    disabled={bulkPrinting}
+                    className="h-8 sm:h-9 px-2.5 sm:px-3.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition-all active:scale-[0.98] flex items-center gap-1.5 whitespace-nowrap shadow-sm shrink-0 cursor-pointer disabled:opacity-60"
+                    title="Printează AWB-urile comenzilor selectate"
+                  >
+                    {bulkPrinting ? <Loader2 size={13} className="animate-spin sm:w-3.5 sm:h-3.5" /> : <Printer size={13} className="sm:w-3.5 sm:h-3.5" />}
+                    <span className="hidden sm:inline">{bulkPrinting ? 'Se pregătește...' : 'Printează AWB-uri'}</span>
+                  </button>
 
-              {/* Bulk Generate AWB */}
-              <button 
-                onClick={() => {
-                  if (manualShippingEnabled) {
-                    toast.error('Modul Expediere Fulfillment este activat în Setări. Generarea de AWB este blocată.');
-                    return;
-                  }
-                  confirmGenerateAwb(selectedOrders);
-                }}
-                disabled={generatingAwb || manualShippingEnabled}
-                title={manualShippingEnabled ? "Modul Expediere Fulfillment este activ (AWB blocat)" : "Generează AWB"}
-                className={`h-8 sm:h-9 px-3 sm:px-4 text-[11px] sm:text-xs font-black rounded-xl transition-all active:scale-[0.98] flex items-center gap-1.5 whitespace-nowrap shadow-md shrink-0 ${
-                  manualShippingEnabled
-                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'
-                    : 'bg-[#e32f8c] hover:bg-[#00bad9] text-slate-950 cursor-pointer shadow-[#e32f8c]/20 disabled:opacity-50'
-                }`}
-              >
-                {generatingAwb ? <Loader2 size={13} className="animate-spin sm:w-3.5 sm:h-3.5" /> : <Truck size={13} className="sm:w-3.5 sm:h-3.5" />}
-                <span className="sm:hidden">{manualShippingEnabled ? 'AWB Blocat' : (generatingAwb ? 'Se procesează...' : `AWB (${selectedOrders.length})`)}</span>
-                <span className="hidden sm:inline">{manualShippingEnabled ? 'Fulfillment Activ (AWB Blocat)' : (generatingAwb ? 'Se generează...' : `Generează AWB (${selectedOrders.length})`)}</span>
-              </button>
+                  {/* Bulk Generate AWB */}
+                  <button 
+                    onClick={() => confirmGenerateAwb(selectedOrders)}
+                    disabled={generatingAwb}
+                    title="Generează AWB"
+                    className="h-8 sm:h-9 px-3 sm:px-4 text-[11px] sm:text-xs font-black rounded-xl transition-all active:scale-[0.98] flex items-center gap-1.5 whitespace-nowrap shadow-md shrink-0 bg-[#e32f8c] hover:bg-[#00bad9] text-slate-950 cursor-pointer shadow-[#e32f8c]/20 disabled:opacity-50"
+                  >
+                    {generatingAwb ? <Loader2 size={13} className="animate-spin sm:w-3.5 sm:h-3.5" /> : <Truck size={13} className="sm:w-3.5 sm:h-3.5" />}
+                    <span className="sm:hidden">{generatingAwb ? 'Se procesează...' : `AWB (${selectedOrders.length})`}</span>
+                    <span className="hidden sm:inline">{generatingAwb ? 'Se generează...' : `Generează AWB (${selectedOrders.length})`}</span>
+                  </button>
+                </>
+              )}
 
               {/* Deselect */}
               <button
